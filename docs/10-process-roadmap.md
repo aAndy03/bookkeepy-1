@@ -14,6 +14,7 @@
 
 | M | Name | Outcome |
 |---|---|---|
+| — | **Step plan** | M3→M5 are broken into 100+ atomic steps in [12-roadmap-m3-m5.md](12-roadmap-m3-m5.md) — one step per change, each with a guard test (RULE-TEST-001), executed in order, tweakable by the owner. |
 | M0 | Repo & foundations | workspace, `core` (Money/Currency), `primary-data`, CI skeleton, governors. **DONE 2026-11-24 — see "M0 completed" below.** |
 | M0.5 | Repo-grade foundation | contracts+bus, diagnostics+panic hook, deny/vet/Renovate, branch protection+templates, `xtask new-crate`, build-info, logging, i18n pipeline, profile registry, GPL embed, updater wire spec, fixtures structure, gitattributes+pre-commit, criterion harness. **DONE 2026-11-24 — see "M0.5 completed" below.** |
 | M1 | Storage skeleton | ✅ DONE 2026-11-24 — `storage` crate: WAL conn, forward-only migrations + downgrade refusal, durable outbox, audit hash chain, backup/verify/restore, single-instance lock, self-check, KV. See "M1 completed" below. |

@@ -19,6 +19,7 @@ and link here.
 | 09 | [09-testing-ci-release.md](09-testing-ci-release.md) | Testing menu, lints, CI incl. upgrade-path, releases |
 | 10 | [10-process-roadmap.md](10-process-roadmap.md) | How we work; milestones |
 | 11 | [11-rates-mirror-and-live-data.md](11-rates-mirror-and-live-data.md) | Live rates via the `bookkeepy-1-rates` mirror sub-repo; manual rates; defaults |
+| 12 | [12-roadmap-m3-m5.md](12-roadmap-m3-m5.md) | The M3→M5 step plan: 100+ atomic steps, each with a guard test (RULE-TEST-001) |
 
 ## Companion repo
 

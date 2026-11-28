@@ -1,0 +1,162 @@
+# 12 — Roadmap extension: the M3 → M5 step plan (100+ atomic steps)
+
+Extension of doc 10's milestone table. Doc 10 keeps the *milestones*; THIS file keeps the
+*steps*. Rules of engagement (all from doc 04):
+
+- **One step at a time, one PR-sized change each.** Step ids are stable (`M3-01`…); steps may
+  be re-ordered, split, or merged as we go — the owner (Andy) can intervene at any point;
+  engineering judgment is expected from whoever executes.
+- **Every step lands with a guard test that fails without the change** (RULE-TEST-001),
+  docs propagation (RULE-DOC-001), and a green `cargo xtask check` (21 gates).
+- **Interconnection as we go** (owner requirement): no step may leave a crate unwired —
+  every new engine is registered in `docs/registry/code-map.toml`, wired into
+  `app-services`, covered by `govern deps`/`govern seams`/`govern events`.
+- **Owner split:** steps marked `[ui]` go to the frontend AI agent via short prompts
+  (RULE-PROC-002); `[be]` steps are done in this session. `[be+ui]` = backend contract first,
+  then UI prompt.
+- Status: `- [ ]` open, `- [x]` done (with commit sha).
+
+---
+
+## M3-A — Gallery completion & component inventory hardening `[ui]` (M3-01…M3-12)
+
+- [ ] M3-01 Vendor the Phosphor SVG set into a TRACKED path (`crates/ui/assets/icons/phosphor/{regular,duotone}/…` + license) and repoint all 80 `include_str!`s out of gitignored `references/` — RULE-REF-001/RULE-UI-010; fresh-clone `cargo xtask check` green. Guard: `govern lints` references-scan + clean-worktree build.
+- [ ] M3-02 Split `crates/ui/src/language.rs` (6972 lines) into `language/` one-file-per-family (`shell.rs`, `surface.rs`, `display.rs`, …) — RULE-MOD-002. Guard: `govern lints` file-size note + clippy clean.
+- [ ] M3-03 Fix stale STATUS comment in `gallery/src/sections/mod.rs` (sections exist; inventory is 74 covered / 6 exceptions). Guard: `govern ui` inventory↔sections cross-check.
+- [ ] M3-04 Re-demo the 6 `exception` inventory components or justify each note. Guard: `govern ui` counts exceptions.
+- [ ] M3-05 Add gallery section for every new Bookkeepy widget as it lands (gallery-first, RULE-UI-006): section + `gallery.section.<id>` en/ro keys + inventory entry. Guard: `govern ui`.
+- [ ] M3-06 Gallery search/filter across sections + components. Guard: ui smoke test.
+- [ ] M3-07 Gallery theme switcher (dark/light) driven only by `data/theme` tokens. Guard: token-driven render test.
+- [ ] M3-08 Gallery locale switcher EN/RO with parity enforced. Guard: `govern errors` + `govern ui` i18n checks.
+- [ ] M3-09 Gallery "variant playground": toggle each registered capability trait live per widget. Guard: capabilities registry ↔ meta.toml cross-check (`govern ui`).
+- [ ] M3-10 Gallery version-history panel rendering each widget `meta.toml` changelog. Guard: meta parse test.
+- [ ] M3-11 gpui-kit upgrade runbook: bump version → update `docs/registry/gpui-kit-components.toml` → fix sections until `govern ui` green. Guard: doc + governor.
+- [ ] M3-12 Gallery a11y pass: focus rings, contrast vs theme tokens, keyboard nav. Guard: manual checklist in gallery README.
+
+## M3-B — `ui` crate foundations `[ui]` (M3-13…M3-26)
+
+- [ ] M3-13 `language/` layer complete: every gpui-kit component family styled via tokens only (no hardcoded px/color/font). Guard: `govern ui` + grep for hardcoded values in ui crate.
+- [ ] M3-14 `theme.rs` loader split per token file (`data/theme/*.toml` → `theme/` modules) — RULE-DATA-005 at >800 lines. Guard: primary-data theme tests (17 today).
+- [ ] M3-15 Locale files split into `data/locales/en/` + `ro/` dirs with `index.toml` once >800 lines (they are ~1500). Guard: `govern errors` parity + loader tests.
+- [ ] M3-16 `capabilities.rs` registry review: every trait has doc + at least one widget using it. Guard: `govern ui` meta check.
+- [ ] M3-17 Widget `meta.toml` schema v1 frozen (widget/variant/edge_case/changelog) + version bump rules. Guard: `govern ui` meta validation.
+- [ ] M3-18 Seed widgets: `amount` (done in PR), then `date`, `currency-code`, `account-picker`, `category-picker`, `payee-picker` atoms/molecules. Guard: one widget test each + gallery section.
+- [ ] M3-19 `text-input` widget with `algebra` capability (RULE-INPUT-001) + placeholder i18n key. Guard: algebra proptest (parse/eval + - * /) + `govern ui` placeholder check.
+- [ ] M3-20 Table widget with `selectable` capability (bulk bar, F20). Guard: selection state test.
+- [ ] M3-21 Timeline widget with `timeline`+`compare` capabilities (RULE-TL-001). Guard: scope math tests (jiff, DST-safe).
+- [ ] M3-22 Context-menu surface widget (`menu` capability, F21). Guard: menu open/select test.
+- [ ] M3-23 Toast/dialog/sheet surfaces wired to `notify` helper (severity routing, RULE-ERR). Guard: notify routing test.
+- [ ] M3-24 Undo/redo stack for non-audited input state only (RULE-UNDO-001). Guard: undo tests.
+- [ ] M3-25 i18n runtime: `t(key)` lookups with EN fallback + placeholder params. Guard: i18n crate tests.
+- [ ] M3-26 UI test harness: gpui-kit test utilities for view logic without a window. Guard: doc 09 UI row.
+
+## M3-C — `app` binary: window, single instance, displays `[be+ui]` (M3-27…M3-36)
+
+- [ ] M3-27 `app/` thin binary crate: gpui-kit app boot, DI, run. Guard: smoke boot test.
+- [ ] M3-28 Single instance: second launch sends argv to the running instance and exits 0; existing window focuses (ADR-0016; lock already returns BK-STORE-0004). Guard: two-process test.
+- [ ] M3-29 Window rect/display restore from `ui_state` on boot (multi-display aware). Guard: kv round-trip + restore logic test.
+- [ ] M3-30 Window state persisted on move/resize/close (debounced). Guard: ui_state write test.
+- [ ] M3-31 Dev/release channel switch (RULE-CHANNEL-001): dev-only surfaces gated. Guard: channel-gated module test.
+- [ ] M3-32 Panic hook + diagnostic bundle on crash (BK-APP-0001 copy-diagnostic). Guard: diagnostics test exists; wire into app.
+- [ ] M3-33 Boot progress surface (load-policies boot steps) with cold-start budget check (INV-LOAD-001). Guard: boot_ms vs `perf-budgets.toml` assertion in app test.
+- [ ] M3-34 System-context collection (displays/DPI/CPU/RAM/OS/tz) local-only, listed in settings (doc 08). Guard: `govern net` + diagnostics bundle content test.
+- [ ] M3-35 First-run detection → onboarding flow entry. Guard: ui_state flag test.
+- [ ] M3-36 CLI args: open profile by id, import file path forwarding to instance. Guard: argv parse tests.
+
+## M3-D — First screens `[ui]` (M3-37…M3-54)
+
+- [ ] M3-37 Shell layout: sidebar nav, content area, HUD — from design-language shell tokens. Guard: gallery organism parity.
+- [ ] M3-38 Accounts screen: table of accounts (name/type/currency/balance), archive/rename via shared actions. Guard: list render + action audit test.
+- [ ] M3-39 Account detail: balance over time (value_ts), entries list. Guard: as_of query test.
+- [ ] M3-40 Add/edit account form (validated currency vs `currencies.toml`, placeholders). Guard: validation tests (BK codes).
+- [ ] M3-41 Transactions screen: table rows/columns, status pill, amounts via `amount` widget. Guard: row render test.
+- [ ] M3-42 Quick-add transaction form: amount (algebra input), kind, from/to pickers, category, payee, tags, note, value date. Guard: compile-to-balanced-postings test via app-services.
+- [ ] M3-43 Edit transaction → `replace` (reversal+replacement) with audit. Guard: replace chain test exists in ledger; UI wiring test.
+- [ ] M3-44 Void transaction (status→voided, linked reversal). Guard: set_status test.
+- [ ] M3-45 Status transitions pending→cleared→reconciled in UI. Guard: transition validation test.
+- [ ] M3-46 Schedules screen: list schedules, rule editor (frequency/interval/start/end/exceptions), exceptions editor (skip/modify). Guard: recurrence validate/expand tests + BK-RECUR codes.
+- [ ] M3-47 Schedule projection on timeline: assumed-reconciled past, materialized linked, forecast future. Guard: expand_window tests.
+- [ ] M3-48 Materialize range UI → durable job with progress/pause/resume/cancel (jobs drawer). Guard: job lifecycle + backoff tests exist; UI wiring.
+- [ ] M3-49 Bulk selection + bulk actions on transactions table (void/archive/status/tags). Guard: selection + shared actions tests.
+- [ ] M3-50 Context menu on rows (rename/archive/void/duplicate/materialize). Guard: menu action audit test.
+- [ ] M3-51 Payee/category/tag quick-create from pickers. Guard: catalog create tests.
+- [ ] M3-52 Empty states per screen (illustration + CTA + copy keys). Guard: `govern ui` placeholder/key checks.
+- [ ] M3-53 Onboarding: create first profile/account/transaction walkthrough. Guard: flow state test.
+- [ ] M3-54 Keyboard map loaded from `data/shortcuts.toml`, all actions reachable. Guard: shortcut registry test + `govern data`.
+
+## M3-E — Timeline spine, filters, state `[be+ui]` (M3-55…M3-64)
+
+- [ ] M3-55 `engine_timeline` backend: global scope state in ui_state (day/week/month/trimester/year/custom). Guard: scope math tests (shared helper).
+- [ ] M3-56 Timeline UI component bound to scope; all timeline-aware components re-render on change. Guard: subscription test via bus.
+- [ ] M3-57 Filters (accounts/categories/tags/payees/status) applied centrally. Guard: query builder tests.
+- [ ] M3-58 Compare mode (period vs period) — components render delta variants. Guard: diff helper tests.
+- [ ] M3-59 ui_state persistence of scope+filters+selection per session; clear affordance. Guard: kv round-trip.
+- [ ] M3-60 Draft recovery: unsaved form drafts saved to `drafts/`, self-check lists them, UI offers restore. Guard: selfcheck drafts test exists; add writer + UI.
+- [ ] M3-61 a11y pass: focus order, ARIA via accesskit, contrast. Guard: checklist.
+- [ ] M3-62 EN/RO full coverage of new surfaces. Guard: `govern errors`/`govern ui` parity.
+- [ ] M3-63 Window title/menus (app menu: profile switch, settings, about, quit). Guard: menu wiring test.
+- [ ] M3-64 Settings screen skeleton (all keys from `settings-defaults.toml` SSOT). Guard: settings snapshot test exists.
+
+## M3-F — Cross-cutting UX & robustness `[be+ui]` (M3-73…M3-82)
+
+- [ ] M3-73 Global error surfacing: BK-code → locale text → toast/dialog/fatal with copy-diagnostic (RULE-ERR-005). Guard: notify routing tests + `govern errors` parity.
+- [ ] M3-74 Jobs drawer UI: progress, pause/resume/cancel, failed → manual retry. Guard: jobs lifecycle tests exist; UI wiring test.
+- [ ] M3-75 Reminders engine (local, dismissible, never blocking — F16). Guard: reminder schedule + fire tests.
+- [ ] M3-76 Crash-recovery UI: self-check report → draft recovery + "restore from backup" offer (never blocking). Guard: selfcheck report → UI state test.
+- [ ] M3-77 Undo/redo UX for inputs (RULE-UNDO-001) with visible scope hint. Guard: undo stack tests.
+- [ ] M3-78 Mouse + trackpad + keyboard + mixed input paths verified per screen. Guard: input-path checklist tests.
+- [ ] M3-79 Voice control (deferred per owner — placeholder only, no code). Guard: doc note.
+- [ ] M3-80 Performance monitoring surfaces in dev channel only (RULE-CHANNEL-001). Guard: channel-gated test.
+- [ ] M3-81 Deep-link/argv import hand-off to the running instance. Guard: M3-36 test extended.
+- [ ] M3-82 Settings search + reset-to-default per key (SSOT defaults). Guard: settings tests.
+
+## M3b — Profiles `[be+ui]` (M3-65…M3-72)
+
+- [ ] M3-65 Profile registry UI: list/create/rename/delete (data never deleted on profile delete? — ADR-0018: profile delete asks, default keep data). Guard: registry tests exist.
+- [ ] M3-66 Profile switcher in app menu; switch = close session (stop worker, drop lock) + open other. Guard: app-services test (open A, close, open B).
+- [ ] M3-67 Isolated data roots per profile verified (INV-PROF-001). Guard: profile tests exist.
+- [ ] M3-68 Scoped export (per profile, per scope) → import into another profile. Guard: export/import round-trip test (doc 05 §5.11).
+- [ ] M3-69 First-launch profile creation default. Guard: flow test.
+- [ ] M3-70 Profile color/icon in UI. Guard: meta validation.
+- [ ] M3-71 Concurrent-profile guard message (BK-STORE-0004 surfacing). Guard: lock test exists.
+- [ ] M3-72 Profile-scoped ui_state/settings isolation. Guard: kv test.
+
+## M4 — Import / export `[be]` (M4-01…M4-12)
+
+- [ ] M4-01 `import` engine crate scaffold (govern deps edge, code-map). Guard: scaffold test.
+- [ ] M4-02 CSV parser + column mapping UI data (mapping presets in primary data). Guard: parser unit tests.
+- [ ] M4-03 OFX/QFX + QIF parsers. Guard: fixture tests (`tests/fixtures`).
+- [ ] M4-04 Fuzz targets (cargo-fuzz) for the parsers before real data (doc 09). Guard: fuzz smoke in CI-manual.
+- [ ] M4-05 Import pipeline: parse → map → validate → dedup → post → index (write-through). Guard: pipeline integration test, exactly-once on replay.
+- [ ] M4-06 Dedup engine (hash of normalized row) with duplicate UI surfacing. Guard: dedup tests.
+- [ ] M4-07 Reconciliation breaks: statement import vs cleared status. Guard: reconciliation test.
+- [ ] M4-08 Import as durable job with progress/cancel; crash-resume exactly-once. Guard: crash-injection test (doc 09).
+- [ ] M4-09 Export engine: versioned serialization (CSV/JSON) of any scope; package format v1. Guard: round-trip + golden tests.
+- [ ] M4-10 Export UI: scope picker (timeline-bound), destination, verify. Guard: export verify test.
+- [ ] M4-11 Full-profile export/import (backup-adjacent, INV-APP-001 uninstall UX copy). Guard: round-trip on fixtures.
+- [ ] M4-12 Import/export i18n + error codes (BK-IMPORT-*). Guard: `govern errors`.
+
+## M5 — Search (tantivy) `[be]` (M5-01…M5-10)
+
+- [ ] M5-01 `search` engine crate: tantivy wrapper, 100% tantivy API (owner rule). Guard: scaffold + deps edge.
+- [ ] M5-02 Persistent incremental index per profile (warm tier), write-through on every post via bus events. Guard: index-after-post test.
+- [ ] M5-03 Query DSL (shared `query` helper) feeding tables + timeline filters. Guard: DSL parse/eval proptest.
+- [ ] M5-04 Rebuild only on corruption or manual (ADR-0006); self-check detects corruption. Guard: corruption detection test.
+- [ ] M5-05 Indexed fields: note, payee, category, tags, amount range, dates. Guard: search result tests.
+- [ ] M5-06 Search UI: global search box (keyboard shortcut), results list, jump-to. Guard: ui wiring test.
+- [ ] M5-07 Search perf budget registered (`search_query` already in perf-budgets) + bench. Guard: criterion bench + `govern perf`.
+- [ ] M5-08 Index maintenance job (optimize/vacuum) as a job. Guard: job test.
+- [ ] M5-09 Multi-profile index isolation. Guard: per-profile index dir test.
+- [ ] M5-10 Search i18n + BK-SEARCH codes. Guard: `govern errors`.
+
+---
+
+## Standing policies while executing these steps (added 2026-11-24)
+
+- RULE-REF-001 / RULE-UI-010 / RULE-DATA-005 (doc 04 §4.19): tracked build inputs only;
+  assets by name via theme tokens; files split on growth.
+- RULE-TEST-001: every step's guard test named in the step; `govern regressions` watches doc 10.
+- RULE-SEAM-001: `govern seams` S1–S4 on every backend step; new engines register events in
+  `data/events.toml` + `contracts::kinds` (govern events).
+- Interconnection: new crates join the `govern deps` allowed map and the doc 03 direction
+  line on the day they are scaffolded; wired into `app-services` before their UI lands.
