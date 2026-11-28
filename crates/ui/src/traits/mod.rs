@@ -108,6 +108,15 @@ impl TraitSet {
         }
     }
 
+    /// Flip a trait (the variant-playground toggle, M3-09).
+    pub fn toggle(&mut self, id: TraitId) {
+        if self.has(id) {
+            self.disable(id);
+        } else {
+            self.enable(id);
+        }
+    }
+
     /// Is `id` enabled?
     pub fn has(&self, id: TraitId) -> bool {
         Self::bit_of(id.as_str()).is_some_and(|b| self.bits & (1u64 << b) != 0)

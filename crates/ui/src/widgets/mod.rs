@@ -29,3 +29,37 @@ pub const REGISTRY: &[WidgetEntry] = &[WidgetEntry {
     layer: "atoms",
     meta_toml: atoms::amount::META_TOML,
 }];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::capabilities;
+    use crate::traits::TraitSet;
+
+    /// M3-10 guard: every REGISTRY entry's `meta.toml` parses, resolves through the
+    /// traits manager, and declares only registered traits (RULE-UI-008/012).
+    #[test]
+    fn registry_metas_parse_and_resolve() {
+        assert!(!REGISTRY.is_empty());
+        for entry in REGISTRY {
+            let set = TraitSet::resolve_meta(entry.id, entry.meta_toml)
+                .unwrap_or_else(|e| panic!("{}: {e}", entry.id));
+            for t in set.iter() {
+                assert!(
+                    capabilities::REGISTERED.iter().any(|c| c.id == t),
+                    "{}: trait {t} not registered",
+                    entry.id
+                );
+            }
+            // The changelog must exist (govern ui checks versions; here: non-empty).
+            let meta: toml::Table = entry.meta_toml.parse().expect("meta parses");
+            assert!(
+                meta.get("changelog")
+                    .and_then(|c| c.as_array())
+                    .is_some_and(|c| !c.is_empty()),
+                "{}: changelog non-empty",
+                entry.id
+            );
+        }
+    }
+}

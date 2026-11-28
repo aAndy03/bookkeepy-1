@@ -263,12 +263,12 @@ retry loop; after `max_attempts` it lands in `failed` for manual retry.
   that no direct setter exists in a widget folder. So an endpoint update and its trait
   declaration can never silently diverge. Backend analog: one `api/` function per operation
   per engine — traits/behaviors attach at those endpoints only.
-- **Visual audit (RULE-UI-013, added M3-A):** the design language is verified VISUALLY, not
-  only by tokens — every gallery section / live component is screenshot-audited (png/svg)
-  against its `references/designlanguage` sheet before approval and after any restyle;
-  audit screenshots live in gitignored `references/audit/` (never build inputs, RULE-REF-001).
-  The restyle techniques (theme bridge over `data/theme` tokens + `language/` preset modules,
-  M3-02) are the only sanctioned ways to change a component's look.
+- **Visual check is a principle, not an artifact (RULE-UI-013, added M3-A):** when rendered
+  output (screenshot/png/svg of a gallery section or app screen) is available, inspect it
+  with vision and tweak the design through the sanctioned styling language only — the theme
+  bridge over `data/theme` tokens + the `language/` preset modules (M3-02), never ad-hoc
+  per-call-site styling. Audit screenshots are NOT stored in the repo (references/ is
+  design-source input, never a build input — RULE-REF-001).
 
 ## 4.10 Audit vs app history vs undo (RULE-AUD-001, RULE-UNDO-001) + never-block (RULE-UX-001, ADR-0014)
 

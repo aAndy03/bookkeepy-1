@@ -149,5 +149,5 @@ id = "gallery"
 path = "gallery"
 kind = "crate"
 status = "active"
-summary = "Component gallery binary (M3, RULE-UI-006/008): ALL published gpui-kit styled components demoed across 18 atomic-arranged sections (+ ours: Bookkeepy widgets rendered live from ui widgets::REGISTRY with meta.toml version history — M3-05); sidebar search/filter over sections matching id + en/ro titles (M3-06); EN/RO locales + dark/light theme from the same tokens; shortcuts bound from data/shortcuts.toml; gallery-first workflow — a harness over bookkeepy-ui, never a second copy."
+summary = "Component gallery binary (M3, RULE-UI-006/008): ALL published gpui-kit styled components demoed across 18 atomic-arranged sections (+ ours: Bookkeepy widgets rendered live from ui widgets::REGISTRY with meta.toml version-history panel (M3-05/10) and a variant playground toggling every registered trait live through the traits manager (M3-09); sidebar search/filter over sections matching id + en/ro titles (M3-06); a11y checklist in gallery/README (M3-12)); EN/RO locales + dark/light theme from the same tokens; shortcuts bound from data/shortcuts.toml; gallery-first workflow — a harness over bookkeepy-ui, never a second copy."
 adr = ["ADR-0017", "ADR-0007"]

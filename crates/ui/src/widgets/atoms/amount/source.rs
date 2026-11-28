@@ -54,6 +54,13 @@ impl Amount {
     pub fn traits(&self) -> &TraitSet {
         &self.traits
     }
+
+    /// Apply a whole trait set at once — the gallery's variant-playground endpoint
+    /// (M3-09). Still manager-mediated (RULE-UI-012): it writes through `traits_mut()`.
+    pub fn with_traits(mut self, traits: &TraitSet) -> Self {
+        *self.traits_mut() = *traits;
+        self
+    }
 }
 
 /// The formatted decimal value (e.g. `12.34`), using the currency's minor units

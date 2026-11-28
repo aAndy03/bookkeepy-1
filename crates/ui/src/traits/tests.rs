@@ -69,6 +69,15 @@ fn resolve_meta_rejects_broken_toml() {
 }
 
 #[test]
+fn toggle_flips() {
+    let mut s = TraitSet::empty();
+    s.toggle(ids::MENU);
+    assert!(s.has(ids::MENU));
+    s.toggle(ids::MENU);
+    assert!(s.is_empty());
+}
+
+#[test]
 fn every_typed_id_is_registered_and_vice_versa() {
     // Mirror of the govern ui two-way check, as a unit test.
     let typed = [

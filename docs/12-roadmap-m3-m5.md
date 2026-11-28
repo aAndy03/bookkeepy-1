@@ -28,11 +28,11 @@ Extension of doc 10's milestone table. Doc 10 keeps the *milestones*; THIS file 
 - [x] M3-06 Gallery sidebar search (M3-06): `InputState` in the sidebar header filters `SECTIONS` via pure `filter_sections(query)` matching id + en/ro titles (locale-independent); empty state labeled. Guard: 5 unit tests in `gallery/src/sections/mod.rs` (empty/id/case/en+ro/no-match/grouping).
 - [x] M3-07 Capability-trait manager engine (RULE-UI-012, ADR-0029): `crates/ui/src/traits/` — `TraitSet` bit-set over `capabilities::REGISTERED`, typed `ids` consts compile-time asserted against the registry, `resolve_meta` for meta.toml, `Amount` refactored to toggle only via `traits_mut()`; `govern ui` checks 5 (two-way parity, RESERVED reasons, no direct setters, variants use the manager). Guard: const asserts + 7 traits tests + `govern ui`.
 - [ ] M3-07 Gallery theme switcher (dark/light) driven only by `data/theme` tokens. Guard: token-driven render test.
-- [ ] M3-08 Gallery locale switcher EN/RO with parity enforced. Guard: `govern errors` + `govern ui` i18n checks.
-- [ ] M3-09 Gallery "variant playground": toggle each registered capability trait live per widget. Guard: capabilities registry ↔ meta.toml cross-check (`govern ui`).
-- [ ] M3-10 Gallery version-history panel rendering each widget `meta.toml` changelog. Guard: meta parse test.
-- [ ] M3-11 gpui-kit upgrade runbook: bump version → update `docs/registry/gpui-kit-components.toml` → fix sections until `govern ui` green. Guard: doc + governor.
-- [ ] M3-12 Gallery a11y pass: focus rings, contrast vs theme tokens, keyboard nav. Guard: manual checklist in gallery README.
+- [x] M3-08 Locale switcher EN/RO lives in the gallery title bar (`toggle_locale` → global `Prefs` → `refresh_windows`); parity enforced by `govern ui` check 3 (en/ro key parity + every inline key exists in both) and `govern errors`. Guard: `govern ui` + `govern errors`.
+- [x] M3-09 Variant playground in the COMPONENTS section: per `widgets::REGISTRY` widget, one Switch per `capabilities::REGISTERED` trait; toggles go through the traits manager into the widget's `TraitSet` and the live specimen re-renders via `Amount::with_traits` (manager-mediated, RULE-UI-012). Guard: `govern ui` checks 4–5 (registry↔meta↔ids parity) + 8 traits tests.
+- [x] M3-10 Version-history panel per widget card: `meta.toml` changelog rendered localized (summary_en/ro by active locale) under a dedicated caption. Guard: `registry_metas_parse_and_resolve` test in `widgets/mod.rs` (every REGISTRY meta parses, resolves via `TraitSet::resolve_meta`, non-empty changelog).
+- [x] M3-11 Runbook at `docs/runbooks/gpui-kit-upgrade.md` (linked from docs/README): bump centrally → deny skips + ADR-0028 supersession → inventory diff → gallery green → `govern ui` → RULE-UI-013 visual pass → full gate. Guard: `govern docs` link check + `govern ui`.
+- [x] M3-12 A11y checklist added to `gallery/README.md` (focus rings from theme tokens, WCAG AA contrast in both modes, keyboard-only nav, labels/placeholders, motion, hit targets) — ticked per section before a component is approved. Guard: manual checklist in gallery README (M3-12).
 
 ## M3-B — `ui` crate foundations `[ui]` (M3-13…M3-26)
 

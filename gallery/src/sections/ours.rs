@@ -9,36 +9,56 @@
 
 use bookkeepy_core::{CurrencyCode, Money};
 use bookkeepy_i18n::Locale;
+use bookkeepy_ui::api::capabilities;
 use bookkeepy_ui::api::language::popups::{MenuIx, menu_item, menu_separator, popup_surface};
 use bookkeepy_ui::api::language::{custom, organisms, prim_hsla, role_hsla};
+use bookkeepy_ui::api::traits::{TraitId, TraitSet};
+use bookkeepy_ui::api::widgets::REGISTRY;
 use bookkeepy_ui::api::widgets::atoms::amount::Amount;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::{h_flex, v_flex};
+use gpui_kit::component::switch::Switch;
 use gpui_kit::{
     AnyView, AppContext as _, Context, ParentElement as _, SharedString, Styled as _, Window, div,
     px,
 };
+use std::collections::HashMap;
 
 use crate::app::{Gallery, Prefs, tr};
 use crate::sections::kit;
 
 /// Section entry point (the `section!` macro's `new` fn).
 pub fn view(_window: &mut Window, cx: &mut Context<'_, Gallery>) -> AnyView {
-    cx.new(|_cx| Ours).into()
+    cx.new(|_cx| Ours {
+        // M3-09: the variant playground starts from each widget's meta.toml-declared
+        // traits (resolved through the traits manager, RULE-UI-012).
+        playground: REGISTRY
+            .iter()
+            .map(|e| {
+                (
+                    e.id,
+                    TraitSet::resolve_meta(e.id, e.meta_toml).unwrap_or(TraitSet::EMPTY),
+                )
+            })
+            .collect(),
+    })
+    .into()
 }
 
-pub struct Ours;
+pub struct Ours {
+    /// M3-09 variant playground: per-widget live trait toggles (ids from the registry SSOT).
+    playground: HashMap<&'static str, TraitSet>,
+}
 
 /// Caption cell used across the sheet (specimen label under/over the part).
 fn cap(cx: &gpui_kit::App, key: &str) -> gpui_kit::Div {
     kit::overline(cx, tr(cx, key))
 }
 
-/// The live specimen of one registered widget (M3-05): the gallery renders the SSOT
-/// source + its trait variants live. New widgets add one match arm here (and a
-/// `gallery.section.widget.<id>` locale pair — `govern ui` enforces both).
-fn live_specimen(id: &str) -> Option<gpui_kit::Div> {
-    use bookkeepy_ui::api::widgets::atoms::amount::Amount;
+/// The live specimen of one registered widget (M3-05), rendered under a trait set —
+/// the M3-09 playground drives it through `with_traits`. New widgets add one match arm
+/// here (and a `gallery.section.widget.<id>` locale pair — `govern ui` enforces both).
+fn live_specimen(id: &str, traits: &TraitSet) -> Option<gpui_kit::Div> {
     match id {
         "amount" => {
             static RON: std::sync::OnceLock<CurrencyCode> = std::sync::OnceLock::new();
@@ -49,26 +69,29 @@ fn live_specimen(id: &str) -> Option<gpui_kit::Div> {
                 })
                 .clone();
             Some(h_flex().items_end().gap(px(32.)).children([
-                Amount::new(Money::new(-14250, ron.clone())),
-                Amount::new(Money::new(840000, ron.clone())).signed(),
-                Amount::new(Money::zero(ron)),
+                Amount::new(Money::new(-14250, ron.clone())).with_traits(traits),
+                Amount::new(Money::new(840000, ron.clone())).with_traits(traits),
+                Amount::new(Money::zero(ron)).with_traits(traits),
             ]))
         }
         _ => None,
     }
 }
 
-/// The registry-driven live-widgets block (M3-05, RULE-UI-006/008/012): one card per
-/// `widgets::REGISTRY` entry — live specimen, version, the traits resolved through the
-/// traits manager from the widget's `meta.toml`, and its version history.
-fn widgets_block(cx: &gpui_kit::App, subtle: gpui_kit::Hsla) -> gpui_kit::Div {
-    use bookkeepy_ui::api::traits::TraitSet;
-    use bookkeepy_ui::api::widgets::REGISTRY;
-
-    let locale = Prefs::locale(cx);
-    let cards: Vec<gpui_kit::Div> = REGISTRY
-        .iter()
-        .map(|entry| {
+impl Ours {
+    /// The registry-driven live-widgets block (M3-05/09/10, RULE-UI-006/008/012): one card
+    /// per `widgets::REGISTRY` entry — live specimen, the M3-09 variant playground (one
+    /// Switch per registered capability trait, toggled through the traits manager), and
+    /// the M3-10 version-history panel rendered from the widget's `meta.toml`.
+    fn widgets_block(
+        &mut self,
+        _window: &mut Window,
+        cx: &mut Context<'_, Ours>,
+        subtle: gpui_kit::Hsla,
+    ) -> gpui_kit::Div {
+        let locale = Prefs::locale(cx);
+        let mut cards: Vec<gpui_kit::Div> = Vec::new();
+        for entry in REGISTRY {
             let meta: toml::Table = entry.meta_toml.parse().unwrap_or_default();
             let widget = meta
                 .get("widget")
@@ -79,19 +102,46 @@ fn widgets_block(cx: &gpui_kit::App, subtle: gpui_kit::Hsla) -> gpui_kit::Div {
                 .get("version")
                 .and_then(|v| v.as_integer())
                 .unwrap_or(0);
-            // Traits resolved through the manager (RULE-UI-012) — never re-parsed ad hoc.
-            let traits =
+            // Declared traits come from the meta via the manager (RULE-UI-012); the
+            // playground state starts from them and is what the specimen renders under.
+            let declared =
                 TraitSet::resolve_meta(entry.id, entry.meta_toml).unwrap_or(TraitSet::EMPTY);
+            let live_traits = self.playground.get(entry.id).copied().unwrap_or(declared);
             let title = tr(cx, &format!("gallery.section.widget.{}", entry.id));
             let meta_line = format!(
-                "{} v{} · {} {} · {} {}",
+                "{} v{} · {} {}",
                 entry.layer,
                 version,
                 tr(cx, "gallery.ours.widgets.traits"),
-                traits,
-                tr(cx, "gallery.ours.widgets.version"),
-                version,
+                live_traits,
             );
+            // M3-09 playground row: one switch per REGISTERED capability trait.
+            let mut playground_row = h_flex().flex_wrap().gap(px(16.));
+            for cap in capabilities::REGISTERED {
+                if let Some(tid) = TraitId::registered(cap.id) {
+                    let on = live_traits.has(tid);
+                    let widget_id = entry.id;
+                    let sw = Switch::new(format!("pg-{widget_id}-{}", cap.id))
+                        .label(cap.id)
+                        .checked(on)
+                        .on_change(cx.listener(move |this: &mut Ours, v: &bool, _w, cx| {
+                            let mut set = this
+                                .playground
+                                .get(widget_id)
+                                .copied()
+                                .unwrap_or(TraitSet::EMPTY);
+                            if *v {
+                                set.enable(tid);
+                            } else {
+                                set.disable(tid);
+                            }
+                            this.playground.insert(widget_id, set);
+                            cx.notify();
+                        }));
+                    playground_row = playground_row.child(sw);
+                }
+            }
+            // M3-10 version-history panel: the widget's meta.toml changelog, localized.
             let mut history = v_flex().gap(px(4.));
             if let Some(changelog) = meta.get("changelog").and_then(|c| c.as_array()) {
                 for entry_c in changelog {
@@ -115,26 +165,31 @@ fn widgets_block(cx: &gpui_kit::App, subtle: gpui_kit::Hsla) -> gpui_kit::Div {
                     );
                 }
             }
-            v_flex()
-                .gap(px(8.))
-                .child(kit::group_title(cx, title))
-                .child(div().text_size(px(12.)).text_color(subtle).child(meta_line))
-                .child(live_specimen(entry.id).unwrap_or_else(div))
-                .child(history)
-        })
-        .collect();
-    kit::group(
-        cx,
-        "gallery.ours.widgets.title",
-        "gallery.ours.widgets.hint",
-        v_flex().gap_8().children(cards),
-    )
+            cards.push(
+                v_flex()
+                    .gap(px(8.))
+                    .child(kit::group_title(cx, title))
+                    .child(div().text_size(px(12.)).text_color(subtle).child(meta_line))
+                    .child(cap(cx, "gallery.ours.widgets.playground"))
+                    .child(playground_row)
+                    .child(live_specimen(entry.id, &live_traits).unwrap_or_else(div))
+                    .child(cap(cx, "gallery.ours.widgets.history"))
+                    .child(history),
+            );
+        }
+        kit::group(
+            cx,
+            "gallery.ours.widgets.title",
+            "gallery.ours.widgets.hint",
+            v_flex().gap_8().children(cards),
+        )
+    }
 }
 
 impl gpui_kit::Render for Ours {
     fn render(
         &mut self,
-        _window: &mut Window,
+        window: &mut Window,
         cx: &mut Context<'_, Self>,
     ) -> impl gpui_kit::IntoElement {
         let mode = cx.global::<Prefs>().mode;
@@ -862,7 +917,7 @@ impl gpui_kit::Render for Ours {
         );
 
         // ── Live widgets · registry-driven (M3-05, RULE-UI-006/008/012) ──────
-        let widgets_group = widgets_block(cx, subtle);
+        let widgets_group = self.widgets_block(window, cx, subtle);
 
         v_flex()
             .size_full()
