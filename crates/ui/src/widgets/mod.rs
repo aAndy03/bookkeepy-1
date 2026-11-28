@@ -59,9 +59,24 @@ pub const REGISTRY: &[WidgetEntry] = &[
         meta_toml: atoms::text_input::META_TOML,
     },
     WidgetEntry {
+        id: "context-menu",
+        layer: "atoms",
+        meta_toml: atoms::context_menu::META_TOML,
+    },
+    WidgetEntry {
         id: "table",
         layer: "organisms",
         meta_toml: organisms::table::META_TOML,
+    },
+    WidgetEntry {
+        id: "timeline",
+        layer: "organisms",
+        meta_toml: organisms::timeline::META_TOML,
+    },
+    WidgetEntry {
+        id: "notify",
+        layer: "organisms",
+        meta_toml: organisms::notify::META_TOML,
     },
 ];
 

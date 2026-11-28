@@ -19,3 +19,10 @@
 "shortcuts.title" = "Scurtături de tastatură"
 "onboarding.welcome" = "Bine ai venit în Bookkeepy 1"
 "onboarding.create_profile" = "Creează primul profil"
+
+# Segmentele de vizualizare ale timeline-ului (M3-21, F19) — etichetele variantelor traitului `timeline`.
+"time.view.day" = "Zi"
+"time.view.week" = "Săptămână"
+"time.view.month" = "Lună"
+"time.view.trimester" = "Trimestru"
+"time.view.year" = "An"

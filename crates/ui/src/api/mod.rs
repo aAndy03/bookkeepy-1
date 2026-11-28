@@ -9,7 +9,10 @@
 pub use crate::assets;
 pub use crate::capabilities;
 pub use crate::fonts;
+pub use crate::i18n;
 pub use crate::language;
+pub use crate::surfaces;
 pub use crate::theme;
 pub use crate::traits;
+pub use crate::undo;
 pub use crate::widgets;

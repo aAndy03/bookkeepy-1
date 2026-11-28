@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Widget metadata — RULE-UI-008 (schema v1, frozen M3-17).
+
+[widget]
+id = "timeline"
+version = 1
+layer = "organisms"
+source = "source.rs"
+traits = ["timeline", "compare"]
+
+[[variant]]
+id = "timeline"
+trait = "timeline"
+file = "variant_timeline.rs"
+
+[[variant]]
+id = "compare"
+trait = "compare"
+file = "variant_compare.rs"
+
+[[changelog]]
+version = 1
+summary_en = "Seed organism (M3-21): the centralized timeline toolbar (F19, RULE-TL-001) — segmented day/week/month/trimester/year switcher, prev/next stepping, focus label, and the `compare` lane (A accent vs B info ghost); scope math is the pure DST-safe `scope.rs` engine (jiff, tested across spring-forward/fall-back)."
+summary_ro = "Organism inițial (M3-21): bara centralizată de timeline (F19, RULE-TL-001) — comutator segmentat day/week/month/trimester/year, pași înainte/înapoi, eticheta perioadei focalizate și banda `compare` (A accent vs B info fantomă); matematica scope-ului e motorul pur DST-safe `scope.rs` (jiff, testat peste saltul de primăvară/toamnă)."

@@ -19,3 +19,10 @@
 "shortcuts.title" = "Keyboard shortcuts"
 "onboarding.welcome" = "Welcome to Bookkeepy 1"
 "onboarding.create_profile" = "Create your first profile"
+
+# Timeline view segments (M3-21, F19) — the `timeline` trait's variant labels.
+"time.view.day" = "Day"
+"time.view.week" = "Week"
+"time.view.month" = "Month"
+"time.view.trimester" = "Trimester"
+"time.view.year" = "Year"

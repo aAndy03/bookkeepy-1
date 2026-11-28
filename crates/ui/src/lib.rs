@@ -18,9 +18,17 @@ pub mod api;
 pub mod assets;
 pub mod capabilities;
 pub mod fonts;
+/// The i18n runtime over the active locale (M3-25): `tr`/`tr_with` with EN fallback.
+pub mod i18n;
 /// The design-language toolkit (token accessors + per-family preset modules, M3-02).
 pub mod language;
+/// User-facing surfaces + the shared `notify` helper (M3-23, RULE-ERR-005).
+pub mod surfaces;
+/// The UI test harness docs + window-less testing pattern (M3-26, doc 09 UI row).
+pub mod testkit;
 pub mod theme;
 /// The capability-trait manager — the only mutation path for widget traits (RULE-UI-012).
 pub mod traits;
+/// Undo/redo stack for non-audited input state only (M3-24, RULE-UNDO-001).
+pub mod undo;
 pub mod widgets;

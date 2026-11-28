@@ -27,5 +27,8 @@
 "gallery.section.widget.currency-code" = "currency-code — insignă ISO (widget live)"
 "gallery.section.widget.text-input" = "text-input — câmp algebra (widget live)"
 "gallery.section.widget.table" = "table — rânduri selectabile (widget live)"
+"gallery.section.widget.timeline" = "timeline — scope central de timp (widget live)"
+"gallery.section.widget.context-menu" = "context-menu — suprafață de meniu comună (widget live)"
+"gallery.section.widget.notify" = "notify — stivă de toast prin helperul comun notify (widget live)"
 "gallery.section.molecules-groups" = "02 · grupuri, dezvăluire, alertă, liste"
 "gallery.section.ours-board" = "carduri de tablou · cont, avere, to-do"

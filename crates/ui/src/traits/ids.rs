@@ -48,26 +48,9 @@ const _: () = assert!(
 
 /// Registered traits not yet consumed by any widget `meta.toml`, each with the reason it
 /// is reserved (checked by `govern ui`: every registered id is either consumed by a
-/// widget meta or listed here with a reason — nothing dangles).
-pub const RESERVED: &[(&str, &str)] = &[
-    (
-        "algebra",
-        "lands with the amount-input molecule (roadmap M3-xx); input algebra per RULE-INPUT-002",
-    ),
-    (
-        "selectable",
-        "lands with the ledger table organism (F20 bulk selection)",
-    ),
-    (
-        "timeline",
-        "bound when the first timeline-aware screen lands (F19, RULE-TL-001)",
-    ),
-    (
-        "compare",
-        "bound together with `timeline` (compare mode of F19)",
-    ),
-    ("menu", "lands with the shared context-menu atom (F21)"),
-];
+/// widget meta or listed here with a reason — nothing dangles). M3-21/22 consumed
+/// `timeline`/`compare`/`menu`; all six traits are now bound to widgets, so this is empty.
+pub const RESERVED: &[(&str, &str)] = &[];
 
 // Reserved ids must also be registered.
 const _: () = {

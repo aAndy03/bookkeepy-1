@@ -27,5 +27,8 @@
 "gallery.section.widget.currency-code" = "currency-code — ISO badge (live widget)"
 "gallery.section.widget.text-input" = "text-input — algebra field (live widget)"
 "gallery.section.widget.table" = "table — selectable rows (live widget)"
+"gallery.section.widget.timeline" = "timeline — central time scope (live widget)"
+"gallery.section.widget.context-menu" = "context-menu — shared menu surface (live widget)"
+"gallery.section.widget.notify" = "notify — toast stack via the shared notify helper (live widget)"
 "gallery.section.molecules-groups" = "02 · groups, disclosure, alert, lists"
 "gallery.section.ours-board" = "board cards · account, net worth, to-do"

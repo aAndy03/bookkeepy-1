@@ -12,11 +12,16 @@ use bookkeepy_i18n::Locale;
 use bookkeepy_ui::api::capabilities;
 use bookkeepy_ui::api::language::popups::{MenuIx, menu_item, menu_separator, popup_surface};
 use bookkeepy_ui::api::language::{custom, organisms, prim_hsla, role_hsla};
+use bookkeepy_ui::api::surfaces::{self, Notification};
 use bookkeepy_ui::api::traits::{TraitId, TraitSet};
 use bookkeepy_ui::api::widgets::REGISTRY;
 use bookkeepy_ui::api::widgets::atoms::amount::Amount;
+use bookkeepy_ui::api::widgets::atoms::context_menu::{ContextMenu, MenuEntry, MenuState};
+use bookkeepy_ui::api::widgets::organisms::timeline::{TimeScope, Timeline};
 use gpui_kit::assets::IconName;
 use gpui_kit::base::{h_flex, v_flex};
+use gpui_kit::component::Sizable as _;
+use gpui_kit::component::button::ButtonVariants as _;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::{
     AnyView, AppContext as _, Context, IntoElement as _, ParentElement as _, SharedString,
@@ -41,6 +46,15 @@ pub fn view(_window: &mut Window, cx: &mut Context<'_, Gallery>) -> AnyView {
                 )
             })
             .collect(),
+        timeline_scope: {
+            let tz = jiff::tz::TimeZone::system();
+            TimeScope::new(
+                jiff::Timestamp::now().to_zoned_datetime(tz.clone()).date(),
+                tz,
+            )
+        },
+        menu_state: MenuState::closed(),
+        menu_last: None,
     })
     .into()
 }
@@ -48,6 +62,18 @@ pub fn view(_window: &mut Window, cx: &mut Context<'_, Gallery>) -> AnyView {
 pub struct Ours {
     /// M3-09 variant playground: per-widget live trait toggles (ids from the registry SSOT).
     playground: HashMap<&'static str, TraitSet>,
+    /// M3-21 demo state: the timeline card's scope snapshot.
+    timeline_scope: TimeScope,
+    /// M3-22 demo state: the context menu open state + last selected action.
+    menu_state: MenuState,
+    menu_last: Option<String>,
+}
+
+/// Demo inputs passed to [`live_specimen`] for the interactive cards.
+struct Demo<'a> {
+    scope: &'a TimeScope,
+    menu: &'a MenuState,
+    menu_last: Option<&'a str>,
 }
 
 /// Caption cell used across the sheet (specimen label under/over the part).
@@ -58,7 +84,12 @@ fn cap(cx: &gpui_kit::App, key: &str) -> gpui_kit::Div {
 /// The live specimen of one registered widget (M3-05), rendered under a trait set —
 /// the M3-09 playground drives it through `with_traits`. New widgets add one match arm
 /// here (and a `gallery.section.widget.<id>` locale pair — `govern ui` enforces both).
-fn live_specimen(cx: &gpui_kit::App, id: &str, traits: &TraitSet) -> Option<gpui_kit::AnyElement> {
+fn live_specimen(
+    cx: &mut Context<'_, Ours>,
+    id: &str,
+    traits: &TraitSet,
+    demo: &Demo<'_>,
+) -> Option<gpui_kit::AnyElement> {
     match id {
         "amount" => {
             let _ = traits;
@@ -143,6 +174,108 @@ fn live_specimen(cx: &gpui_kit::App, id: &str, traits: &TraitSet) -> Option<gpui
                     .with_selection(&Default::default())
                     .into_any_element(),
             )
+        }
+        "timeline" => {
+            // M3-21: the live timeline card; segment/step interactions flow through
+            // on_change into Ours::timeline_scope (the shell-owned TimeScope pattern).
+            let scope = demo.scope.clone();
+            Some(
+                Timeline::new(scope)
+                    .with_traits(traits)
+                    .on_change(cx.listener(|this: &mut Ours, scope: &TimeScope, _w, cx| {
+                        this.timeline_scope = scope.clone();
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            )
+        }
+        "context-menu" => {
+            // M3-22: a demo trigger opens the menu; selecting an entry reports through
+            // on_select into Ours::menu_last.
+            let open = !demo.menu.is_open();
+            let mut col = v_flex().gap(px(8.)).w_full();
+            let label = if open {
+                tr(cx, "gallery.ours.menu.open")
+            } else {
+                tr(cx, "gallery.ours.menu.close")
+            };
+            col = col.child(
+                gpui_kit::component::button::Button::new("menu-demo-open")
+                    .label(label)
+                    .ghost()
+                    .small()
+                    .on_click(cx.listener(move |this: &mut Ours, _e, _w, cx| {
+                        if open {
+                            this.menu_state = MenuState::open(vec![
+                                MenuEntry::new("rename", tr(cx, "gallery.ours.menu.rename")),
+                                MenuEntry::new("archive", tr(cx, "gallery.ours.menu.archive")),
+                                MenuEntry::new("delete", tr(cx, "gallery.ours.menu.delete"))
+                                    .danger()
+                                    .shortcut("⌦"),
+                            ]);
+                        } else {
+                            this.menu_state.close();
+                        }
+                        cx.notify();
+                    })),
+            );
+            col = col.child(
+                ContextMenu::new(vec![
+                    MenuEntry::new("rename", tr(cx, "gallery.ours.menu.rename")),
+                    MenuEntry::new("archive", tr(cx, "gallery.ours.menu.archive")),
+                    MenuEntry::new("delete", tr(cx, "gallery.ours.menu.delete"))
+                        .danger()
+                        .shortcut("⌦"),
+                ])
+                .with_traits(traits)
+                .with_state(demo.menu)
+                .on_select(cx.listener(|this: &mut Ours, id: &String, _w, cx| {
+                    this.menu_state.close();
+                    this.menu_last = Some(id.clone());
+                    cx.notify();
+                })),
+            );
+            if let Some(last) = demo.menu_last {
+                col = col.child(
+                    div()
+                        .text_size(px(12.))
+                        .child(tr(cx, "gallery.ours.menu.last").replace("{action}", last)),
+                );
+            }
+            Some(col.into_any_element())
+        }
+        "notify" => {
+            // M3-23: fire each severity through the shared notify helper, then render
+            // the live toast stack (NotifyView) underneath.
+            let mut col = v_flex().gap(px(8.)).w_full();
+            let mut row = h_flex().gap(px(8.));
+            for (id, key) in [
+                ("warn", "gallery.ours.notify.warn"),
+                ("err", "gallery.ours.notify.err"),
+                ("fatal", "gallery.ours.notify.fatal"),
+            ] {
+                row = row.child(
+                    gpui_kit::component::button::Button::new(format!("notify-demo-{id}"))
+                        .label(tr(cx, key))
+                        .ghost()
+                        .small()
+                        .on_click(cx.listener(move |_this: &mut Ours, _e, _w, cx| {
+                            let msg = tr(cx, key);
+                            match id {
+                                "warn" => surfaces::notify(cx, Notification::warning(msg)),
+                                "err" => {
+                                    surfaces::notify(cx, Notification::error("BK-APP-0000", msg))
+                                }
+                                _ => surfaces::notify(cx, Notification::fatal("BK-APP-0001", msg)),
+                            }
+                        })),
+                );
+            }
+            col = col.child(row).child(
+                bookkeepy_ui::api::widgets::organisms::notify::NotifyView::new()
+                    .with_traits(traits),
+            );
+            Some(col.into_any_element())
         }
         _ => None,
     }
@@ -243,8 +376,17 @@ impl Ours {
                     .child(cap(cx, "gallery.ours.widgets.playground"))
                     .child(playground_row)
                     .child(
-                        live_specimen(cx, entry.id, &live_traits)
-                            .unwrap_or_else(|| div().into_any_element()),
+                        live_specimen(
+                            cx,
+                            entry.id,
+                            &live_traits,
+                            &Demo {
+                                scope: &self.timeline_scope,
+                                menu: &self.menu_state,
+                                menu_last: self.menu_last.as_deref(),
+                            },
+                        )
+                        .unwrap_or_else(|| div().into_any_element()),
                     )
                     .child(cap(cx, "gallery.ours.widgets.history"))
                     .child(history),
