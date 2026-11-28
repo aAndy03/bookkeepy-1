@@ -1,0 +1,5 @@
+# Bookkeepy 1 — locale catalog: en · part gallery-search (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.search.placeholder" = "Search sections…"
+"gallery.search.empty" = "No sections match the search."

@@ -1,0 +1,358 @@
+# Bookkeepy 1 — currencies part a-g (M3-14 RULE-DATA-005 split; regenerate only from the official ISO source).
+
+[[currency]]
+code = "AFN"
+name = "Afghani"
+numeric = "971"
+minor_units = 2
+countries = ["AFGHANISTAN"]
+
+[[currency]]
+code = "EUR"
+name = "Euro"
+numeric = "978"
+minor_units = 2
+countries = ["ÅLAND ISLANDS", "ANDORRA", "AUSTRIA", "BELGIUM", "BULGARIA", "CROATIA", "CYPRUS", "ESTONIA", "EUROPEAN UNION", "FINLAND", "FRANCE", "FRENCH GUIANA", "FRENCH SOUTHERN TERRITORIES (THE)", "GERMANY", "GREECE", "GUADELOUPE", "HOLY SEE (THE)", "IRELAND", "ITALY", "LATVIA", "LITHUANIA", "LUXEMBOURG", "MALTA", "MARTINIQUE", "MAYOTTE", "MONACO", "MONTENEGRO", "NETHERLANDS (THE)", "PORTUGAL", "RÉUNION", "SAINT BARTHÉLEMY", "SAINT MARTIN (FRENCH PART)", "SAINT PIERRE AND MIQUELON", "SAN MARINO", "SLOVAKIA", "SLOVENIA", "SPAIN"]
+
+[[currency]]
+code = "ALL"
+name = "Lek"
+numeric = "008"
+minor_units = 2
+countries = ["ALBANIA"]
+
+[[currency]]
+code = "DZD"
+name = "Algerian Dinar"
+numeric = "012"
+minor_units = 2
+countries = ["ALGERIA"]
+
+[[currency]]
+code = "AOA"
+name = "Kwanza"
+numeric = "973"
+minor_units = 2
+countries = ["ANGOLA"]
+
+[[currency]]
+code = "ARS"
+name = "Argentine Peso"
+numeric = "032"
+minor_units = 2
+countries = ["ARGENTINA"]
+
+[[currency]]
+code = "AMD"
+name = "Armenian Dram"
+numeric = "051"
+minor_units = 2
+countries = ["ARMENIA"]
+
+[[currency]]
+code = "AWG"
+name = "Aruban Florin"
+numeric = "533"
+minor_units = 2
+countries = ["ARUBA"]
+
+[[currency]]
+code = "AUD"
+name = "Australian Dollar"
+numeric = "036"
+minor_units = 2
+countries = ["AUSTRALIA", "CHRISTMAS ISLAND", "COCOS (KEELING) ISLANDS (THE)", "HEARD ISLAND AND McDONALD ISLANDS", "KIRIBATI", "NAURU", "NORFOLK ISLAND", "TUVALU"]
+
+[[currency]]
+code = "AZN"
+name = "Azerbaijan Manat"
+numeric = "944"
+minor_units = 2
+countries = ["AZERBAIJAN"]
+
+[[currency]]
+code = "BSD"
+name = "Bahamian Dollar"
+numeric = "044"
+minor_units = 2
+countries = ["BAHAMAS (THE)"]
+
+[[currency]]
+code = "BHD"
+name = "Bahraini Dinar"
+numeric = "048"
+minor_units = 3
+countries = ["BAHRAIN"]
+
+[[currency]]
+code = "BDT"
+name = "Taka"
+numeric = "050"
+minor_units = 2
+countries = ["BANGLADESH"]
+
+[[currency]]
+code = "BBD"
+name = "Barbados Dollar"
+numeric = "052"
+minor_units = 2
+countries = ["BARBADOS"]
+
+[[currency]]
+code = "BYN"
+name = "Belarusian Ruble"
+numeric = "933"
+minor_units = 2
+countries = ["BELARUS"]
+
+[[currency]]
+code = "BZD"
+name = "Belize Dollar"
+numeric = "084"
+minor_units = 2
+countries = ["BELIZE"]
+
+[[currency]]
+code = "BMD"
+name = "Bermudian Dollar"
+numeric = "060"
+minor_units = 2
+countries = ["BERMUDA"]
+
+[[currency]]
+code = "BTN"
+name = "Ngultrum"
+numeric = "064"
+minor_units = 2
+countries = ["BHUTAN"]
+
+[[currency]]
+code = "BOB"
+name = "Boliviano"
+numeric = "068"
+minor_units = 2
+countries = ["BOLIVIA (PLURINATIONAL STATE OF)"]
+
+[[currency]]
+code = "BAM"
+name = "Convertible Mark"
+numeric = "977"
+minor_units = 2
+countries = ["BOSNIA AND HERZEGOVINA"]
+
+[[currency]]
+code = "BWP"
+name = "Pula"
+numeric = "072"
+minor_units = 2
+countries = ["BOTSWANA"]
+
+[[currency]]
+code = "BRL"
+name = "Brazilian Real"
+numeric = "986"
+minor_units = 2
+countries = ["BRAZIL"]
+
+[[currency]]
+code = "BND"
+name = "Brunei Dollar"
+numeric = "096"
+minor_units = 2
+countries = ["BRUNEI DARUSSALAM"]
+
+[[currency]]
+code = "BIF"
+name = "Burundi Franc"
+numeric = "108"
+minor_units = 0
+countries = ["BURUNDI"]
+
+[[currency]]
+code = "CVE"
+name = "Cabo Verde Escudo"
+numeric = "132"
+minor_units = 2
+countries = ["CABO VERDE"]
+
+[[currency]]
+code = "CAD"
+name = "Canadian Dollar"
+numeric = "124"
+minor_units = 2
+countries = ["CANADA"]
+
+[[currency]]
+code = "CLP"
+name = "Chilean Peso"
+numeric = "152"
+minor_units = 0
+countries = ["CHILE"]
+
+[[currency]]
+code = "CNY"
+name = "Yuan Renminbi"
+numeric = "156"
+minor_units = 2
+countries = ["CHINA"]
+
+[[currency]]
+code = "COP"
+name = "Colombian Peso"
+numeric = "170"
+minor_units = 2
+countries = ["COLOMBIA"]
+
+[[currency]]
+code = "CDF"
+name = "Congolese Franc"
+numeric = "976"
+minor_units = 2
+countries = ["CONGO (THE DEMOCRATIC REPUBLIC OF THE)"]
+
+[[currency]]
+code = "CRC"
+name = "Costa Rican Colon"
+numeric = "188"
+minor_units = 2
+countries = ["COSTA RICA"]
+
+[[currency]]
+code = "CUP"
+name = "Cuban Peso"
+numeric = "192"
+minor_units = 2
+countries = ["CUBA"]
+
+[[currency]]
+code = "CZK"
+name = "Czech Koruna"
+numeric = "203"
+minor_units = 2
+countries = ["CZECHIA"]
+
+[[currency]]
+code = "DKK"
+name = "Danish Krone"
+numeric = "208"
+minor_units = 2
+countries = ["DENMARK", "FAROE ISLANDS (THE)", "GREENLAND"]
+
+[[currency]]
+code = "DJF"
+name = "Djibouti Franc"
+numeric = "262"
+minor_units = 0
+countries = ["DJIBOUTI"]
+
+[[currency]]
+code = "DOP"
+name = "Dominican Peso"
+numeric = "214"
+minor_units = 2
+countries = ["DOMINICAN REPUBLIC (THE)"]
+
+[[currency]]
+code = "EGP"
+name = "Egyptian Pound"
+numeric = "818"
+minor_units = 2
+countries = ["EGYPT"]
+
+[[currency]]
+code = "ERN"
+name = "Nakfa"
+numeric = "232"
+minor_units = 2
+countries = ["ERITREA"]
+
+[[currency]]
+code = "ETB"
+name = "Ethiopian Birr"
+numeric = "230"
+minor_units = 2
+countries = ["ETHIOPIA"]
+
+[[currency]]
+code = "FKP"
+name = "Falkland Islands Pound"
+numeric = "238"
+minor_units = 2
+countries = ["FALKLAND ISLANDS (THE) [MALVINAS]"]
+
+[[currency]]
+code = "FJD"
+name = "Fiji Dollar"
+numeric = "242"
+minor_units = 2
+countries = ["FIJI"]
+
+[[currency]]
+code = "GMD"
+name = "Dalasi"
+numeric = "270"
+minor_units = 2
+countries = ["GAMBIA (THE)"]
+
+[[currency]]
+code = "GEL"
+name = "Lari"
+numeric = "981"
+minor_units = 2
+countries = ["GEORGIA"]
+
+[[currency]]
+code = "GHS"
+name = "Ghana Cedi"
+numeric = "936"
+minor_units = 2
+countries = ["GHANA"]
+
+[[currency]]
+code = "GIP"
+name = "Gibraltar Pound"
+numeric = "292"
+minor_units = 2
+countries = ["GIBRALTAR"]
+
+[[currency]]
+code = "GTQ"
+name = "Quetzal"
+numeric = "320"
+minor_units = 2
+countries = ["GUATEMALA"]
+
+[[currency]]
+code = "GBP"
+name = "Pound Sterling"
+numeric = "826"
+minor_units = 2
+countries = ["GUERNSEY", "ISLE OF MAN", "JERSEY", "UNITED KINGDOM OF GREAT BRITAIN AND NORTHERN IRELAND (THE)"]
+
+[[currency]]
+code = "GNF"
+name = "Guinean Franc"
+numeric = "324"
+minor_units = 0
+countries = ["GUINEA"]
+
+[[currency]]
+code = "GYD"
+name = "Guyana Dollar"
+numeric = "328"
+minor_units = 2
+countries = ["GUYANA"]
+
+[[currency]]
+code = "CHF"
+name = "Swiss Franc"
+numeric = "756"
+minor_units = 2
+countries = ["LIECHTENSTEIN", "SWITZERLAND"]
+
+[[currency]]
+code = "AED"
+name = "UAE Dirham"
+numeric = "784"
+minor_units = 2
+countries = ["UNITED ARAB EMIRATES (THE)"]

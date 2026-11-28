@@ -5,7 +5,7 @@
 //! `cargo xtask govern ui` fails until a const (and consumer/reservation) exists here.
 //! The two directions can never drift silently.
 
-use super::{TraitId, TraitSet};
+use super::{TraitId, TraitSet, VariantId};
 
 /// `algebra` — input evaluates arithmetic expressions (amount fields; F-inputs).
 pub const ALGEBRA: TraitId = TraitId::new("algebra");
@@ -76,6 +76,57 @@ const _: () = {
         assert!(
             TraitSet::bit_of(RESERVED[i].0).is_some(),
             "traits::ids::RESERVED entry must be a registered trait"
+        );
+        i += 1;
+    }
+};
+
+// ── Typed variant ids (trait variants share the SSOT: REGISTERED_VARIANTS) ──
+
+/// `signed` / `plus-minus` — explicit +/- prefixes.
+pub const SIGNED_PLUS_MINUS: VariantId = VariantId::new("signed", "plus-minus");
+/// `algebra` / `basic` — + − × ÷ evaluation.
+pub const ALGEBRA_BASIC: VariantId = VariantId::new("algebra", "basic");
+/// `selectable` / `checkbox` — checkbox column + bulk bar.
+pub const SELECTABLE_CHECKBOX: VariantId = VariantId::new("selectable", "checkbox");
+/// `timeline` / `day` scope.
+pub const TIMELINE_DAY: VariantId = VariantId::new("timeline", "day");
+/// `timeline` / `week` scope.
+pub const TIMELINE_WEEK: VariantId = VariantId::new("timeline", "week");
+/// `timeline` / `month` scope.
+pub const TIMELINE_MONTH: VariantId = VariantId::new("timeline", "month");
+/// `timeline` / `trimester` scope.
+pub const TIMELINE_TRIMESTER: VariantId = VariantId::new("timeline", "trimester");
+/// `timeline` / `year` scope.
+pub const TIMELINE_YEAR: VariantId = VariantId::new("timeline", "year");
+/// `compare` / `day-vs-period` mode.
+pub const COMPARE_DAY_VS_PERIOD: VariantId = VariantId::new("compare", "day-vs-period");
+/// `compare` / `period-vs-period` mode.
+pub const COMPARE_PERIOD_VS_PERIOD: VariantId = VariantId::new("compare", "period-vs-period");
+/// `menu` / `context` — the shared context menu.
+pub const MENU_CONTEXT: VariantId = VariantId::new("menu", "context");
+
+const VARIANTS: &[VariantId] = &[
+    SIGNED_PLUS_MINUS,
+    ALGEBRA_BASIC,
+    SELECTABLE_CHECKBOX,
+    TIMELINE_DAY,
+    TIMELINE_WEEK,
+    TIMELINE_MONTH,
+    TIMELINE_TRIMESTER,
+    TIMELINE_YEAR,
+    COMPARE_DAY_VS_PERIOD,
+    COMPARE_PERIOD_VS_PERIOD,
+    MENU_CONTEXT,
+];
+
+// Compile-time binding of every typed variant to the variant registry (SSOT).
+const _: () = {
+    let mut i = 0usize;
+    while i < VARIANTS.len() {
+        assert!(
+            TraitSet::variant_bit_of(VARIANTS[i].trait_id(), VARIANTS[i].as_str()).is_some(),
+            "traits::ids variant const must exist in capabilities::REGISTERED_VARIANTS"
         );
         i += 1;
     }

@@ -46,3 +46,84 @@ pub const REGISTERED: &[Capability] = &[
 pub fn is_registered(id: &str) -> bool {
     REGISTERED.iter().any(|c| c.id == id)
 }
+
+/// One registered VARIANT of a capability trait (RULE-UI-012 addendum, ADR-0029): traits
+/// can have variants too, and they respect the same SSOT — a variant belongs to exactly
+/// one registered trait, is declared here, gets a typed const in `traits::ids`, and is
+/// selected only through the traits manager (`TraitSet::set_variant`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TraitVariant {
+    /// The registered trait this variant belongs to (`REGISTERED` id).
+    pub trait_id: &'static str,
+    /// Variant id, unique per trait, kebab-case.
+    pub id: &'static str,
+    /// What selecting this variant changes.
+    pub doc: &'static str,
+}
+
+/// The complete trait-variant registry (SSOT, second half). The default variant of a
+/// trait is its FIRST entry here.
+pub const REGISTERED_VARIANTS: &[TraitVariant] = &[
+    TraitVariant {
+        trait_id: "signed",
+        id: "plus-minus",
+        doc: "Explicit +/- prefixes (the current signed look).",
+    },
+    TraitVariant {
+        trait_id: "algebra",
+        id: "basic",
+        doc: "+ − × ÷ evaluation in the input.",
+    },
+    TraitVariant {
+        trait_id: "selectable",
+        id: "checkbox",
+        doc: "Checkbox column + bulk action bar.",
+    },
+    TraitVariant {
+        trait_id: "timeline",
+        id: "day",
+        doc: "Timeline scope: day (F19).",
+    },
+    TraitVariant {
+        trait_id: "timeline",
+        id: "week",
+        doc: "Timeline scope: week (F19).",
+    },
+    TraitVariant {
+        trait_id: "timeline",
+        id: "month",
+        doc: "Timeline scope: month (F19).",
+    },
+    TraitVariant {
+        trait_id: "timeline",
+        id: "trimester",
+        doc: "Timeline scope: trimester (F19).",
+    },
+    TraitVariant {
+        trait_id: "timeline",
+        id: "year",
+        doc: "Timeline scope: year (F19).",
+    },
+    TraitVariant {
+        trait_id: "compare",
+        id: "day-vs-period",
+        doc: "Compare a day against a period (F19 compare mode).",
+    },
+    TraitVariant {
+        trait_id: "compare",
+        id: "period-vs-period",
+        doc: "Compare a period against another period (F19 compare mode).",
+    },
+    TraitVariant {
+        trait_id: "menu",
+        id: "context",
+        doc: "Right-click / long-press / menu key context menu (F21).",
+    },
+];
+
+/// Variants of `trait_id`, in registry order (the first is the default).
+pub fn variants_of(trait_id: &str) -> impl Iterator<Item = &'static TraitVariant> {
+    REGISTERED_VARIANTS
+        .iter()
+        .filter(move |v| v.trait_id == trait_id)
+}

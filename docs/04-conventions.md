@@ -263,6 +263,12 @@ retry loop; after `max_attempts` it lands in `failed` for manual retry.
   that no direct setter exists in a widget folder. So an endpoint update and its trait
   declaration can never silently diverge. Backend analog: one `api/` function per operation
   per engine — traits/behaviors attach at those endpoints only.
+- **Trait variants (RULE-UI-012 addendum):** traits can have variants too, under the same
+  SSOT — `capabilities::REGISTERED_VARIANTS` declares them (each bound to one registered
+  trait; first entry = default), typed consts live in `traits::ids` (compile-time asserted),
+  and selection goes only through `TraitSet::set_variant` (coded error BK-UI-TRAIT-003).
+  `govern ui` enforces registry↔const parity. Example: `timeline` has day/week/month/
+  trimester/year variants (F19 scopes).
 - **Visual check is a principle, not an artifact (RULE-UI-013, added M3-A):** when rendered
   output (screenshot/png/svg of a gallery section or app screen) is available, inspect it
   with vision and tweak the design through the sanctioned styling language only — the theme

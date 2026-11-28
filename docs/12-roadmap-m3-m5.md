@@ -36,9 +36,9 @@ Extension of doc 10's milestone table. Doc 10 keeps the *milestones*; THIS file 
 
 ## M3-B — `ui` crate foundations `[ui]` (M3-13…M3-26)
 
-- [ ] M3-13 `language/` layer complete: every gpui-kit component family styled via tokens only (no hardcoded px/color/font). Guard: `govern ui` + grep for hardcoded values in ui crate.
-- [ ] M3-14 `theme.rs` loader split per token file (`data/theme/*.toml` → `theme/` modules) — RULE-DATA-005 at >800 lines. Guard: primary-data theme tests (17 today).
-- [ ] M3-15 Locale files split into `data/locales/en/` + `ro/` dirs with `index.toml` once >800 lines (they are ~1500). Guard: `govern errors` parity + loader tests.
+- [x] M3-13 Token-only styling in the ui crate, now GOVERNED: `govern lints` fails on any hex literal / raw `rgb(`/`hsla("`/font literal in `crates/ui/src` (comments excluded); the one transparent seat moved to the `black-a0` palette token. Guard: `govern lints` M3-13 scan.
+- [x] M3-14 800-line cap armed and enforced: `govern lints` fails on any `crates/**/*.rs` or `data/**/*.toml` > 800 lines. Split landed: `primary-data/src/theme.rs` → `theme/` per-token modules (colors/spacing/radii/typography/elevation/motion/icons/layout/index/validate/tests, public API unchanged, 17 theme tests green); `ledger/api/transactions.rs` → `transactions/{mod,tests}.rs`; `xtask/govern.rs` → `govern/` per-governor modules + `ui/` submodules; `data/currencies.toml` → `data/currencies/` parts (a-g/h-n/o-s/t-z + index, PARTS SSOT checked by `govern data`). Guard: `govern lints` cap + primary-data tests.
+- [x] M3-15 Locale catalogs are directories: `data/locales/{en,ro}/index.toml` ([meta]) + 24 per-topic `[messages]` parts each; loader merges parts at compile time (`EN_PARTS`/`RO_PARTS` SSOT, `govern data` fails on on-disk drift); `govern ui` i18n readers switched to the part dirs; new test `locale_parts_parse_and_merge_cleanly`. Guard: `govern data` + `govern errors` parity + loader tests.
 - [ ] M3-16 `capabilities.rs` registry review: every trait has doc + at least one widget using it. Guard: `govern ui` meta check.
 - [ ] M3-17 Widget `meta.toml` schema v1 frozen (widget/variant/edge_case/changelog) + version bump rules. Guard: `govern ui` meta validation.
 - [ ] M3-18 Seed widgets: `amount` (done in PR), then `date`, `currency-code`, `account-picker`, `category-picker`, `payee-picker` atoms/molecules. Guard: one widget test each + gallery section.

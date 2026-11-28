@@ -63,23 +63,78 @@ const fn str_eq(a: &str, b: &str) -> bool {
     true
 }
 
+/// A capability-trait VARIANT identifier: (trait id, variant id), bound at compile time
+/// to `capabilities::REGISTERED_VARIANTS` via the consts in [`ids`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct VariantId {
+    trait_id: &'static str,
+    id: &'static str,
+}
+
+impl VariantId {
+    /// Const constructor for the typed variant ids in [`ids`].
+    pub const fn new(trait_id: &'static str, id: &'static str) -> Self {
+        Self { trait_id, id }
+    }
+
+    /// The trait this variant belongs to.
+    pub const fn trait_id(&self) -> &'static str {
+        self.trait_id
+    }
+
+    /// The variant id.
+    pub const fn as_str(&self) -> &'static str {
+        self.id
+    }
+
+    /// Runtime lookup: `Some(v)` when (trait, variant) is in `capabilities::REGISTERED_VARIANTS`.
+    pub fn registered(trait_id: &str, id: &str) -> Option<Self> {
+        capabilities::REGISTERED_VARIANTS
+            .iter()
+            .find(|v| v.trait_id == trait_id && v.id == id)
+            .map(|v| Self {
+                trait_id: v.trait_id,
+                id: v.id,
+            })
+    }
+}
+
 /// The set of capability traits enabled on one widget instance. Bits index into
 /// `capabilities::REGISTERED`, so a [`TraitSet`] can never reference an unregistered
 /// trait (unknown ids are ignored by mutation, rejected by [`TraitSet::resolve_meta`]).
+/// `variant_bits` indexes `capabilities::REGISTERED_VARIANTS` — the selected variant of
+/// each enabled trait (traits have variants too; same SSOT discipline, RULE-UI-012).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TraitSet {
     bits: u64,
+    variant_bits: u64,
 }
 
 impl TraitSet {
     /// The empty set (source component's nominal look).
-    pub const EMPTY: Self = Self { bits: 0 };
+    pub const EMPTY: Self = Self {
+        bits: 0,
+        variant_bits: 0,
+    };
 
     /// Bit index of `id` in the registry, if registered (const — usable in asserts).
     pub const fn bit_of(id: &str) -> Option<u32> {
         let mut i = 0usize;
         while i < capabilities::REGISTERED.len() {
             if str_eq(capabilities::REGISTERED[i].id, id) {
+                return Some(i as u32);
+            }
+            i += 1;
+        }
+        None
+    }
+
+    /// Bit index of the variant (`trait_id`, `id`) in the variant registry, if registered.
+    pub const fn variant_bit_of(trait_id: &str, id: &str) -> Option<u32> {
+        let mut i = 0usize;
+        while i < capabilities::REGISTERED_VARIANTS.len() {
+            let v = &capabilities::REGISTERED_VARIANTS[i];
+            if str_eq(v.trait_id, trait_id) && str_eq(v.id, id) {
                 return Some(i as u32);
             }
             i += 1;
@@ -94,10 +149,21 @@ impl TraitSet {
 
     /// Enable a trait. The ONLY mutation seam (RULE-UI-012) — widget endpoints call
     /// this via `traits_mut()`; unregistered ids are ignored here and caught by
-    /// `govern ui` / the const asserts on [`ids`].
+    /// `govern ui` / the const asserts on [`ids`]. Enabling also selects the trait's
+    /// DEFAULT variant (its first entry in `capabilities::REGISTERED_VARIANTS`).
     pub fn enable(&mut self, id: TraitId) {
         if let Some(b) = Self::bit_of(id.as_str()) {
             self.bits |= 1u64 << b;
+            // default variant = first registered variant of this trait
+            let mut i = 0usize;
+            while i < capabilities::REGISTERED_VARIANTS.len() {
+                let v = &capabilities::REGISTERED_VARIANTS[i];
+                if str_eq(v.trait_id, id.as_str()) {
+                    self.variant_bits |= 1u64 << i as u32;
+                    break;
+                }
+                i += 1;
+            }
         }
     }
 
@@ -122,6 +188,49 @@ impl TraitSet {
         Self::bit_of(id.as_str()).is_some_and(|b| self.bits & (1u64 << b) != 0)
     }
 
+    /// Select the variant of an enabled trait (traits have variants too — same SSOT:
+    /// the variant must be registered AND belong to `id`). Replaces any previously
+    /// selected variant of that trait. Errors are coded (BK-UI-TRAIT-003).
+    pub fn set_variant(&mut self, id: TraitId, variant: VariantId) -> Result<(), TraitError> {
+        if variant.trait_id() != id.as_str() {
+            return Err(TraitError::UnknownVariant {
+                trait_id: id.as_str().to_string(),
+                id: variant.as_str().to_string(),
+            });
+        }
+        let Some(b) = Self::variant_bit_of(id.as_str(), variant.as_str()) else {
+            return Err(TraitError::UnknownVariant {
+                trait_id: id.as_str().to_string(),
+                id: variant.as_str().to_string(),
+            });
+        };
+        // clear other variants of the same trait, then set this one
+        let mut i = 0usize;
+        while i < capabilities::REGISTERED_VARIANTS.len() {
+            let v = &capabilities::REGISTERED_VARIANTS[i];
+            if str_eq(v.trait_id, id.as_str()) {
+                self.variant_bits &= !(1u64 << i as u32);
+            }
+            i += 1;
+        }
+        self.variant_bits |= 1u64 << b;
+        Ok(())
+    }
+
+    /// The selected variant id of `id`, if the trait is enabled and has a variant set.
+    pub fn variant_of(&self, id: TraitId) -> Option<&'static str> {
+        if !self.has(id) {
+            return None;
+        }
+        capabilities::REGISTERED_VARIANTS
+            .iter()
+            .enumerate()
+            .find(|(i, v)| {
+                v.trait_id == id.as_str() && self.variant_bits & (1u64 << *i as u32) != 0
+            })
+            .map(|(_, v)| v.id)
+    }
+
     /// Is no trait enabled?
     pub fn is_empty(&self) -> bool {
         self.bits == 0
@@ -141,6 +250,7 @@ impl TraitSet {
         let mut out = Self::EMPTY;
         for s in sets {
             out.bits |= s.bits;
+            out.variant_bits |= s.variant_bits;
         }
         out
     }
@@ -207,6 +317,13 @@ pub enum TraitError {
         /// The parser's detail.
         detail: String,
     },
+    /// BK-UI-TRAIT-003: a variant that is not registered for the given trait.
+    UnknownVariant {
+        /// The trait the variant was requested for.
+        trait_id: String,
+        /// The unregistered (or misattributed) variant id.
+        id: String,
+    },
 }
 
 impl fmt::Display for TraitError {
@@ -222,6 +339,10 @@ impl fmt::Display for TraitError {
                     "BK-UI-TRAIT-002: widget {widget:?} meta.toml does not parse: {detail}"
                 )
             }
+            Self::UnknownVariant { trait_id, id } => write!(
+                f,
+                "BK-UI-TRAIT-003: variant {id:?} is not registered for trait {trait_id:?} (add it to capabilities::REGISTERED_VARIANTS + traits::ids first)"
+            ),
         }
     }
 }

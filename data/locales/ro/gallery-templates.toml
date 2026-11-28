@@ -1,0 +1,12 @@
+# Bookkeepy 1 — locale catalog: ro · part gallery-templates (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.templates.shell.caption" = "Shell — bară de titlu + sidebar + conținut + bară de stare"
+"gallery.templates.shell.workspace" = "Money"
+"gallery.templates.shell.nav" = "Navigare"
+"gallery.templates.shell.overview" = "Prezentare generală"
+"gallery.templates.board.caption" = "Board — grilă de carduri pentru dashboard"
+"gallery.templates.places.caption" = "Places — breadcrumb al locurilor salvate"
+"gallery.templates.places.home" = "acasă"
+"gallery.templates.places.overview" = "prezentare generală"
+"gallery.templates.places.here" = "ești aici"

@@ -1,0 +1,5 @@
+# Bookkeepy 1 — locale catalog: en · part gallery-app (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.app.title" = "Bookkeepy Gallery"
+"gallery.app.rebuilding" = "Gallery rebuild in progress — sections are being rebuilt from the design-language sheets."

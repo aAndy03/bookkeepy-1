@@ -29,8 +29,13 @@ fn config_for(mode: Mode) -> Rc<ThemeConfig> {
             .map(|s| SharedString::from(s.to_string()))
     };
     // The design draws no borders on inputs' sunken well except the `input` border role;
-    // fully transparent seat for the separators the design avoids.
-    let transparent = || Some(SharedString::from("#00000000"));
+    // fully transparent seat for the separators the design avoids — the `black-a0`
+    // palette token (never a hardcoded hex, RULE-UI-005).
+    let transparent = || {
+        palette()
+            .get("black-a0")
+            .map(|s| SharedString::from(s.to_string()))
+    };
 
     let mut config = ThemeConfig::default();
     config.name = match mode {

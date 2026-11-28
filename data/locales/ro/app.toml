@@ -1,0 +1,21 @@
+# Bookkeepy 1 — locale catalog: ro · part app (RULE-DATA-005 split, M3-15).
+
+[messages]
+"app.name" = "Bookkeepy 1"
+"common.ok" = "OK"
+"common.cancel" = "Anulează"
+"common.close" = "Închide"
+"common.copy_diagnostic" = "Copiază diagnosticul"
+"shortcut.new_draft" = "Ciornă nouă"
+"shortcut.save_draft" = "Salvează ciorna"
+"shortcut.quit" = "Ieși din Bookkeepy"
+"warn.rates.checksum_mismatch" = "Un pachet de cursuri nu a trecut verificarea sumei de control și a fost ignorat."
+"settings.title" = "Setări"
+"settings.language" = "Limbă"
+"settings.theme" = "Temă"
+"settings.appearance" = "Aspect"
+"about.title" = "Despre Bookkeepy 1"
+"about.open_data_folder" = "Deschide folderul de date"
+"shortcuts.title" = "Scurtături de tastatură"
+"onboarding.welcome" = "Bine ai venit în Bookkeepy 1"
+"onboarding.create_profile" = "Creează primul profil"

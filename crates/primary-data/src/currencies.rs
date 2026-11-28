@@ -9,10 +9,32 @@ use serde::Deserialize;
 
 use crate::PrimaryDataError;
 
-const RAW: &str = include_str!(concat!(
+// M3-15/M3-14 (RULE-DATA-005): the catalog is a DIRECTORY — `index.toml` carries the
+// header + `[source]`, each part carries `[[currency]]` blocks; the loader merges them.
+// `PARTS` is the SSOT of part files (`govern data` fails on on-disk drift).
+/// The part files of the currencies catalog (SSOT — `govern data` checks on-disk drift).
+pub const PARTS: &[&str] = &["index.toml", "a-g.toml", "h-n.toml", "o-s.toml", "t-z.toml"];
+const INDEX_RAW: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../data/currencies.toml"
+    "/../../data/currencies/index.toml"
 ));
+const A_G_RAW: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../data/currencies/a-g.toml"
+));
+const H_N_RAW: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../data/currencies/h-n.toml"
+));
+const O_S_RAW: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../data/currencies/o-s.toml"
+));
+const T_Z_RAW: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../data/currencies/t-z.toml"
+));
+const RAW_PARTS: &[&str] = &[INDEX_RAW, A_G_RAW, H_N_RAW, O_S_RAW, T_Z_RAW];
 
 /// Provenance header of the data file.
 #[derive(Debug, Clone, Deserialize)]
@@ -69,11 +91,45 @@ struct File {
     currencies: Vec<Currency>,
 }
 
+#[derive(Debug, Deserialize)]
+struct IndexOnly {
+    source: Source,
+}
+
+#[derive(Debug, Deserialize)]
+struct PartFile {
+    #[serde(rename = "currency", default)]
+    currencies: Vec<Currency>,
+}
+
 fn file() -> &'static File {
     static FILE: OnceLock<File> = OnceLock::new();
     FILE.get_or_init(|| {
-        toml::from_str(RAW)
-            .unwrap_or_else(|e| panic!("primary data currencies.toml failed to parse: {e}"))
+        let mut source = None;
+        let mut currencies = Vec::new();
+        for (i, raw) in RAW_PARTS.iter().enumerate() {
+            if i == 0 {
+                let idx: IndexOnly = toml::from_str(raw).unwrap_or_else(|e| {
+                    panic!("primary data currencies/index.toml failed to parse: {e}")
+                });
+                source = Some(idx.source);
+            } else {
+                let part: PartFile = toml::from_str(raw).unwrap_or_else(|e| {
+                    panic!(
+                        "primary data currencies part {} failed to parse: {e}",
+                        PARTS[i]
+                    )
+                });
+                currencies.extend(part.currencies);
+            }
+        }
+        File {
+            source: match source {
+                Some(s) => s,
+                None => panic!("currencies/index.toml has [source]"),
+            },
+            currencies,
+        }
     })
 }
 

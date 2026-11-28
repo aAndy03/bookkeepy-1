@@ -1,0 +1,11 @@
+# Bookkeepy 1 — locale catalog: en · part gallery-layer (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.layer.atoms" = "ATOMS"
+"gallery.layer.molecules" = "MOLECULES"
+"gallery.layer.organisms" = "ORGANISMS"
+"gallery.layer.viz" = "CHARTS"
+"gallery.layer.templates" = "TEMPLATES"
+"gallery.layer.system" = "SYSTEM"
+"gallery.layer.tokens" = "TOKENS"
+"gallery.layer.ours" = "COMPONENTS"

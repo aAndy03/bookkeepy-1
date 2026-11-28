@@ -1,0 +1,5 @@
+# Bookkeepy 1 — locale catalog: ro · part gallery-app (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.app.title" = "Galeria Bookkeepy"
+"gallery.app.rebuilding" = "Reconstrucția galeriei este în curs — secțiunile se reconstruiesc din foile design language."

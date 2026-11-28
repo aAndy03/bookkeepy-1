@@ -1,0 +1,9 @@
+# Bookkeepy 1 — locale catalog: ro · part gallery-system (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.system.theme.caption" = "Temă — dark este nativ; comută live din bara de titlu"
+"gallery.system.theme.dark" = "Dark (nativ)"
+"gallery.system.theme.light" = "Light"
+"gallery.system.motion.caption" = "Mișcare — inel de încărcare discret pe suprafața ridicată"
+"gallery.system.selection.caption" = "Selecție de text — bloc de text selectabil"
+"gallery.system.selection.text" = "Text de probă selectabil — vulpea rapidă maro sare peste câinele leneș."

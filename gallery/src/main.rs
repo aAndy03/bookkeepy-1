@@ -14,7 +14,7 @@
 mod app;
 mod sections;
 
-use gpui_kit::{AppContext as _, KeyBinding, WindowBounds, WindowOptions};
+use gpui_kit::{AppContext as _, KeyBinding, WindowBounds};
 
 /// Quit the gallery window (bound to the remappable key from `data/shortcuts.toml`).
 pub(crate) const QUIT_ACTION_ID: &str = "app.quit";
@@ -61,16 +61,16 @@ fn main() {
             let height = arg_val("--height")
                 .and_then(|v| v.parse::<f32>().ok())
                 .unwrap_or(900.);
-            let options = WindowOptions {
+            let options = gpui_kit::WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds {
                     origin: gpui_kit::point(gpui_kit::px(160.), gpui_kit::px(120.)),
                     size: gpui_kit::size(gpui_kit::px(1600.), gpui_kit::px(height)),
                 })),
-                titlebar: Some(gpui_kit::TitlebarOptions {
-                    title: Some("Bookkeepy gallery".into()),
-                    ..Default::default()
-                }),
-                ..Default::default()
+                // M3 bugfix: base the window on the gpui-kit TitleBar options — the native
+                // title bar is hidden (appears_transparent) and the in-app TitleBar owns
+                // dragging, so its buttons receive plain left clicks (no caption hit-test
+                // swallowing the first click) and there is exactly ONE title bar.
+                ..gpui_kit::component::TitleBar::window_options()
             };
             if gpui_kit::open_window(options, cx, |window, cx| {
                 cx.new(|cx| app::Gallery::new(window, cx, section.as_deref()))

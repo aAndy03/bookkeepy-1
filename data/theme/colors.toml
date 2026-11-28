@@ -37,6 +37,7 @@ neutral-100  = "#EDEDED"
 neutral-0    = "#FFFFFF"
 
 [palette.alpha]
+black-a0 = "#00000000"
 white-a4  = "#FFFFFF0A"
 white-a8  = "#FFFFFF14"
 white-a12 = "#FFFFFF1F"

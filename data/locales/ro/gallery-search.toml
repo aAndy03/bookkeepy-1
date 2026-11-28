@@ -1,0 +1,5 @@
+# Bookkeepy 1 — locale catalog: ro · part gallery-search (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.search.placeholder" = "Caută secțiuni…"
+"gallery.search.empty" = "Nicio secțiune nu corespunde căutării."

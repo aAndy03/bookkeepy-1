@@ -78,6 +78,23 @@ fn toggle_flips() {
 }
 
 #[test]
+fn variants_default_and_switch() {
+    let mut s = TraitSet::empty();
+    s.enable(ids::TIMELINE);
+    // enabling selects the trait's default (first registered) variant
+    assert_eq!(s.variant_of(ids::TIMELINE), Some("day"));
+    s.set_variant(ids::TIMELINE, ids::TIMELINE_MONTH).unwrap();
+    assert_eq!(s.variant_of(ids::TIMELINE), Some("month"));
+    // a variant of another trait is rejected with a coded error
+    let err = s.set_variant(ids::TIMELINE, ids::MENU_CONTEXT).unwrap_err();
+    assert!(matches!(err, TraitError::UnknownVariant { .. }));
+    assert!(err.to_string().contains("BK-UI-TRAIT-003"));
+    // disabled trait reports no variant
+    s.disable(ids::TIMELINE);
+    assert_eq!(s.variant_of(ids::TIMELINE), None);
+}
+
+#[test]
 fn every_typed_id_is_registered_and_vice_versa() {
     // Mirror of the govern ui two-way check, as a unit test.
     let typed = [
@@ -99,6 +116,15 @@ fn every_typed_id_is_registered_and_vice_versa() {
             typed.iter().any(|t| t.as_str() == c.id),
             "registered trait {:?} has no typed const in traits::ids",
             c.id
+        );
+    }
+    // Same two-way parity for trait VARIANTS (REGISTERED_VARIANTS ↔ typed variant consts).
+    for v in crate::capabilities::REGISTERED_VARIANTS {
+        assert!(
+            TraitSet::variant_bit_of(v.trait_id, v.id).is_some(),
+            "variant {:?}/{:?} not resolvable",
+            v.trait_id,
+            v.id
         );
     }
 }

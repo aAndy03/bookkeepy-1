@@ -7,6 +7,7 @@ use std::collections::HashMap;
 
 use bookkeepy_i18n::Locale;
 use bookkeepy_primary_data::theme::Mode;
+use gpui_kit::base::v_flex;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::button::ButtonVariants as _;
 use gpui_kit::component::input::{AnyInputState, Input, InputState};
@@ -178,9 +179,7 @@ impl Gallery {
         // Shell preset from the ui crate (TEMPLATES · shell): sidebar at the design's
         // 284px expanded width — geometry from data/theme/layout.toml, never raw px.
         let mut sidebar = bookkeepy_ui::api::language::shell::sidebar(
-            Sidebar::new("gallery-sidebar")
-                .side(Side::Left)
-                .header(div().p_2().child(Input::new(&self.search))),
+            Sidebar::new("gallery-sidebar").side(Side::Left),
         );
         if hits.is_empty() {
             sidebar = sidebar.child(
@@ -203,7 +202,17 @@ impl Gallery {
             }
             sidebar = sidebar.child(group);
         }
-        sidebar
+        // M3 bugfix: the search input sits ABOVE the sidebar in a plain container —
+        // inside `Sidebar::header` it rendered but never took focus/edits.
+        v_flex()
+            .w_full()
+            .child(
+                div()
+                    .p_2()
+                    .w_full()
+                    .child(Input::new(&self.search).w_full()),
+            )
+            .child(sidebar)
     }
 }
 
