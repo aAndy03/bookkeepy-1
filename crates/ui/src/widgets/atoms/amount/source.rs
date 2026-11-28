@@ -16,6 +16,7 @@ use gpui_kit::{
 
 use super::edge_case_zero;
 use super::variant_signed;
+use crate::traits::{TraitSet, ids};
 
 /// The nominal minor-unit fallback when a currency is missing from
 /// `data/currencies.toml` (ISO 4217's overwhelmingly common case: 2).
@@ -27,9 +28,10 @@ const DEFAULT_MINOR_UNITS: u8 = 2;
 #[derive(IntoElement)]
 pub struct Amount {
     money: Money,
-    /// The `signed` capability trait's toggle — set ONLY via [`Amount::signed`]
-    /// (defined in `variant_signed.rs`, registered in `capabilities::REGISTERED`).
-    signed: bool,
+    /// The widget's capability-trait state — managed ONLY by the traits manager
+    /// (`crate::traits`, RULE-UI-012): variants toggle through [`Amount::traits_mut`],
+    /// never by writing this field directly.
+    traits: TraitSet,
 }
 
 impl Amount {
@@ -37,14 +39,20 @@ impl Amount {
     pub fn new(money: Money) -> Self {
         Self {
             money,
-            signed: false,
+            traits: TraitSet::EMPTY,
         }
     }
 
-    /// Flip the `signed` toggle — called only from the `variant_signed` variant,
-    /// so the trait's code path stays in its own file.
-    pub(crate) fn set_signed(&mut self) {
-        self.signed = true;
+    /// The traits-manager endpoint (RULE-UI-012): the ONLY way a variant file or
+    /// caller mutates trait state — `self.traits_mut().enable(traits::ids::SIGNED)`.
+    /// `govern ui` fails on any direct setter function in a widget folder.
+    pub(crate) fn traits_mut(&mut self) -> &mut TraitSet {
+        &mut self.traits
+    }
+
+    /// The enabled capability traits (read-only view for renderers).
+    pub fn traits(&self) -> &TraitSet {
+        &self.traits
     }
 }
 
@@ -76,11 +84,12 @@ impl RenderOnce for Amount {
         let theme = cx.theme();
         // CHARTS sheet: money direction is colored — in = success, out = danger; the
         // signed variant (delta framing) colors positives too, plain amounts stay fg.
+        let signed = self.traits.has(ids::SIGNED);
         let color = if edge_case_zero::is_zero(&self.money) {
             theme.muted_foreground
         } else if self.money.is_negative() {
             theme.danger
-        } else if self.signed {
+        } else if signed {
             theme.success
         } else {
             theme.foreground
@@ -89,7 +98,7 @@ impl RenderOnce for Amount {
         let mut el = div()
             .font_family(family.clone())
             .text_color(color)
-            .child(variant_signed::display_text(&self.money, self.signed));
+            .child(variant_signed::display_text(&self.money, &self.traits));
         if let Some(s) = style {
             el = el
                 .text_size(px(s.size_px as f32))
@@ -129,7 +138,10 @@ mod tests {
     #[test]
     fn default_is_unsigned_even_for_positives() {
         let m = money(500);
-        assert!(!variant_signed::display_text(&m, false).starts_with('+'));
-        assert!(variant_signed::display_text(&m, true).starts_with('+'));
+        let off = TraitSet::EMPTY;
+        assert!(!variant_signed::display_text(&m, &off).starts_with('+'));
+        let mut on = TraitSet::EMPTY;
+        on.enable(ids::SIGNED);
+        assert!(variant_signed::display_text(&m, &on).starts_with('+'));
     }
 }

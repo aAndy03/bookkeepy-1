@@ -1120,21 +1120,69 @@ fn collect_rs(dir: &Path, out: &mut Vec<PathBuf>) {
 ///    schema-valid, declares only REGISTERED capability traits, references sibling
 ///    `source.rs` + `variant_*.rs`/`edge_case_*.rs` files that exist, and its
 ///    changelog covers the current widget version.
+/// 5. traits manager (RULE-UI-012, ADR-0029): capabilities::REGISTERED ↔ traits::ids
+///    two-way parity, every registered trait consumed by a widget meta or RESERVED
+///    with a reason, and every variant file toggles traits only via `traits_mut()`
+///    (no `fn set_*` direct setters anywhere in a widget folder).
+/// 6. widget registry (M3-05, RULE-UI-006): every widget folder has a
+///    `widgets::REGISTRY` entry and gallery coverage (`gallery.section.widget.<id>`
+///    in en+ro locales + the id referenced from gallery sources).
 fn ui() -> bool {
     let inventory = ui_inventory_sections();
     let placeholders = ui_input_placeholders();
     let i18n = ui_i18n_keys();
     let meta = ui_widget_meta();
-    if inventory.0 && placeholders.0 && i18n.0 && meta.0 {
+    let traits = ui_trait_manager();
+    let registry = ui_widget_registry();
+    if inventory.0 && placeholders.0 && i18n.0 && meta.0 && traits.0 && registry.0 {
         println!(
-            "govern ui: PASS ({} gpui-kit components: {} covered, {} exceptions; {} widget meta(s); {} inline i18n key use(s); text inputs carry placeholders)",
-            inventory.1, inventory.2, inventory.3, meta.1, i18n.1
+            "govern ui: PASS ({} gpui-kit components: {} covered, {} exceptions; {} widget meta(s), {} registry entries, {} trait id(s) managed; {} inline i18n key use(s); text inputs carry placeholders)",
+            inventory.1, inventory.2, inventory.3, meta.1, registry.1, traits.1, i18n.1
         );
         true
     } else {
         eprintln!("govern ui: FAIL");
         false
     }
+}
+
+/// Registered capability-trait ids, parsed from `crates/ui/src/capabilities.rs`
+/// (`id: "..."` lines) — the SSOT the trait manager is checked against.
+fn registered_trait_ids() -> Vec<String> {
+    let caps_path = root().join("crates/ui/src/capabilities.rs");
+    let caps_src = match std::fs::read_to_string(&caps_path) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("govern ui: FAIL: cannot read {}: {e}", caps_path.display());
+            return Vec::new();
+        }
+    };
+    let mut registered: Vec<String> = Vec::new();
+    for line in caps_src.lines() {
+        if line.contains("id: \"")
+            && let Some(q1) = line.find('"')
+            && let Some(q2) = line[q1 + 1..].find('"')
+        {
+            registered.push(line[q1 + 1..q1 + 1 + q2].to_string());
+        }
+    }
+    registered
+}
+
+/// Every widget folder: (layer, dir path).
+fn widget_dirs() -> Vec<(&'static str, PathBuf)> {
+    let mut out = Vec::new();
+    for layer in ["atoms", "molecules", "organisms"] {
+        let dir = root().join("crates/ui/src/widgets").join(layer);
+        if let Ok(entries) = std::fs::read_dir(&dir) {
+            for e in entries.filter_map(|e| e.ok()) {
+                if e.path().join("meta.toml").is_file() {
+                    out.push((layer, e.path()));
+                }
+            }
+        }
+    }
+    out
 }
 
 /// Check 1 — inventory ↔ gallery sections. Returns (ok, total, covered, exceptions).
@@ -1473,8 +1521,11 @@ fn ui_i18n_keys() -> (bool, usize) {
                 tr_args.extend(quoted_literals(&region));
             }
             let check = |key: &str, used: &mut usize, missing: &mut Vec<String>| {
-                // Fragments used in concat!/format! key builders end with '.' — not keys.
-                if key.is_empty() || key.contains(' ') || key.ends_with('.') {
+                // Fragments used in concat!/format! key builders end with '.' or carry
+                // a '{' placeholder — they are prefixes, not keys (the full keys they
+                // build, e.g. `gallery.section.widget.<id>`, are validated by the
+                // widget-registry check against both locales).
+                if key.is_empty() || key.contains(' ') || key.ends_with('.') || key.contains('{') {
                     return;
                 }
                 *used += 1;
@@ -1509,38 +1560,20 @@ fn ui_i18n_keys() -> (bool, usize) {
 
 /// Check 4 — widget `meta.toml` (RULE-UI-008). Returns (ok, widget count).
 fn ui_widget_meta() -> (bool, usize) {
-    // Registered capability-trait ids, from crates/ui/src/capabilities.rs (`id: "..."`).
-    let caps_path = root().join("crates/ui/src/capabilities.rs");
-    let caps_src = match std::fs::read_to_string(&caps_path) {
-        Ok(s) => s,
-        Err(e) => {
-            eprintln!("govern ui: FAIL: cannot read {}: {e}", caps_path.display());
-            return (false, 0);
-        }
-    };
-    let mut registered: Vec<String> = Vec::new();
-    for line in caps_src.lines() {
-        if line.contains("id: \"")
-            && let Some(q1) = line.find('"')
-            && let Some(q2) = line[q1 + 1..].find('"')
-        {
-            registered.push(line[q1 + 1..q1 + 1 + q2].to_string());
-        }
-    }
+    // Registered capability-trait ids (SSOT: capabilities::REGISTERED).
+    let registered = registered_trait_ids();
     // Every meta.toml under the widget layers.
-    let mut metas: Vec<(&str, PathBuf, PathBuf, PathBuf)> = Vec::new();
-    for layer in ["atoms", "molecules", "organisms"] {
-        let dir = root().join("crates/ui/src/widgets").join(layer);
-        if let Ok(entries) = std::fs::read_dir(&dir) {
-            for e in entries.filter_map(|e| e.ok()) {
-                let meta = e.path().join("meta.toml");
-                let source = e.path().join("source.rs");
-                if meta.is_file() {
-                    metas.push((layer, e.path(), meta, source));
-                }
-            }
-        }
-    }
+    let metas: Vec<(&str, PathBuf, PathBuf, PathBuf)> = widget_dirs()
+        .into_iter()
+        .map(|(layer, dir)| {
+            (
+                layer,
+                dir.clone(),
+                dir.join("meta.toml"),
+                dir.join("source.rs"),
+            )
+        })
+        .collect();
     let count = metas.len();
     let mut ok = true;
     for (layer, widget_dir, meta_path, source_path) in &metas {
@@ -1669,4 +1702,266 @@ fn ui_widget_meta() -> (bool, usize) {
         }
     }
     (ok, count)
+}
+
+/// Check 5 — traits manager drift (RULE-UI-012, ADR-0029). Returns (ok, managed trait count).
+fn ui_trait_manager() -> (bool, usize) {
+    let mut ok = true;
+    let registered = registered_trait_ids();
+    if registered.is_empty() {
+        eprintln!("govern ui: FAIL: no registered trait ids parsed from capabilities.rs");
+        return (false, 0);
+    }
+    // Typed consts in crates/ui/src/traits/ids.rs: `pub const NAME: TraitId = TraitId("id");`
+    let ids_path = root().join("crates/ui/src/traits/ids.rs");
+    let ids_src = match std::fs::read_to_string(&ids_path) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("govern ui: FAIL: cannot read {}: {e}", ids_path.display());
+            return (false, 0);
+        }
+    };
+    let mut typed: Vec<String> = Vec::new();
+    for line in ids_src.lines() {
+        let line = line.trim();
+        if line.starts_with("pub const ")
+            && (line.contains(": TraitId = TraitId(\"")
+                || line.contains(": TraitId = TraitId::new(\""))
+        {
+            let anchor = if line.contains("TraitId::new(\"") {
+                "TraitId::new(\""
+            } else {
+                "TraitId(\""
+            };
+            let off = anchor.len();
+            if let Some(q1) = line.find(anchor)
+                && let Some(q2) = line[q1 + off..].find('"')
+            {
+                typed.push(line[q1 + off..q1 + off + q2].to_string());
+            }
+        }
+    }
+    // Two-way parity: registry ↔ typed consts (the compile-time asserts cover the
+    // forward direction in-crate; this covers the reverse + the RESERVED list).
+    for r in &registered {
+        if !typed.iter().any(|t| t == r) {
+            eprintln!(
+                "govern ui: FAIL: registered trait {r:?} has no typed const in traits/ids.rs"
+            );
+            ok = false;
+        }
+    }
+    for t in &typed {
+        if !registered.iter().any(|r| r == t) {
+            eprintln!(
+                "govern ui: FAIL: traits/ids.rs const {t:?} is not in capabilities::REGISTERED"
+            );
+            ok = false;
+        }
+    }
+    // RESERVED entries: `("id", "reason")` pairs inside `pub const RESERVED` — parse all
+    // quoted literals in the block and take every first-of-pair (formatting-agnostic).
+    let mut reserved: Vec<String> = Vec::new();
+    if let Some(start) = ids_src.find("pub const RESERVED") {
+        let block = &ids_src[start..];
+        let end = block.find("];").map(|e| e + 2).unwrap_or(block.len());
+        let block = &block[..end];
+        let mut literals: Vec<String> = Vec::new();
+        let bytes = block.as_bytes();
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] == b'"' {
+                let mut lit = String::new();
+                i += 1;
+                while i < bytes.len() && bytes[i] != b'"' {
+                    if bytes[i] == b'\\' && i + 1 < bytes.len() {
+                        i += 1;
+                    }
+                    lit.push(bytes[i] as char);
+                    i += 1;
+                }
+                literals.push(lit);
+            }
+            i += 1;
+        }
+        for pair in literals.chunks(2) {
+            if let Some(id) = pair.first() {
+                reserved.push(id.clone());
+            }
+        }
+    }
+    for r in &reserved {
+        if !registered.iter().any(|x| x == r) {
+            eprintln!("govern ui: FAIL: RESERVED trait {r:?} is not registered");
+            ok = false;
+        }
+    }
+    // Every registered trait is consumed by ≥1 widget meta OR reserved with a reason.
+    let mut consumed: Vec<String> = Vec::new();
+    for (_, dir) in widget_dirs() {
+        let raw = match std::fs::read_to_string(dir.join("meta.toml")) {
+            Ok(s) => s,
+            Err(_) => continue,
+        };
+        if let Ok(table) = raw.parse::<toml::Table>()
+            && let Some(traits) = table
+                .get("widget")
+                .and_then(|w| w.as_table())
+                .and_then(|w| w.get("traits"))
+                .and_then(|t| t.as_array())
+        {
+            for t in traits {
+                if let Some(id) = t.as_str() {
+                    consumed.push(id.to_string());
+                }
+            }
+        }
+    }
+    for r in &registered {
+        if !consumed.iter().any(|c| c == r) && !reserved.iter().any(|x| x == r) {
+            eprintln!(
+                "govern ui: FAIL: registered trait {r:?} is neither used by any widget meta.toml nor RESERVED with a reason in traits/ids.rs"
+            );
+            ok = false;
+        }
+    }
+    // Variant/edge-case files toggle traits ONLY through the manager endpoint, and no
+    // direct `fn set_*` setter exists anywhere in a widget folder.
+    for (_, dir) in widget_dirs() {
+        let mut rs_files = Vec::new();
+        ui_rust_sources(&dir, &mut rs_files);
+        for f in &rs_files {
+            let src = match std::fs::read_to_string(f) {
+                Ok(s) => s,
+                Err(_) => continue,
+            };
+            let is_setter = src.lines().any(|l| {
+                let t = l.trim_start();
+                t.starts_with("fn set_")
+                    || t.starts_with("pub fn set_")
+                    || t.starts_with("pub(crate) fn set_")
+                    || t.starts_with("pub(in ") && t.contains("fn set_")
+            });
+            if is_setter {
+                eprintln!(
+                    "govern ui: FAIL: {}: direct trait setter `fn set_*` is forbidden (RULE-UI-012) — use the traits manager via `traits_mut()`",
+                    f.display()
+                );
+                ok = false;
+            }
+            if f.file_name()
+                .map(|n| n.to_string_lossy().starts_with("variant_"))
+                .unwrap_or(false)
+                && !src.contains(".traits_mut()")
+            {
+                eprintln!(
+                    "govern ui: FAIL: {}: variant files must toggle traits via `.traits_mut()` (RULE-UI-012)",
+                    f.display()
+                );
+                ok = false;
+            }
+        }
+        let source = dir.join("source.rs");
+        if source.is_file() {
+            let src = std::fs::read_to_string(&source).unwrap_or_default();
+            if !src.contains("fn traits_mut") {
+                eprintln!(
+                    "govern ui: FAIL: {}: source.rs must expose the `traits_mut()` manager endpoint (RULE-UI-012)",
+                    source.display()
+                );
+                ok = false;
+            }
+        }
+    }
+    (ok, typed.len())
+}
+
+/// Check 6 — widget registry + gallery coverage (M3-05, RULE-UI-006). Returns (ok, entry count).
+fn ui_widget_registry() -> (bool, usize) {
+    let mut ok = true;
+    // REGISTRY entries in crates/ui/src/widgets/mod.rs: `id: "<id>"` lines.
+    let reg_path = root().join("crates/ui/src/widgets/mod.rs");
+    let reg_src = match std::fs::read_to_string(&reg_path) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("govern ui: FAIL: cannot read {}: {e}", reg_path.display());
+            return (false, 0);
+        }
+    };
+    let mut registry_ids: Vec<String> = Vec::new();
+    for line in reg_src.lines() {
+        let line = line.trim();
+        if line.starts_with("id: \"")
+            && let Some(q1) = line.find('"')
+            && let Some(q2) = line[q1 + 1..].find('"')
+        {
+            registry_ids.push(line[q1 + 1..q1 + 1 + q2].to_string());
+        }
+    }
+    // Every widget folder is registered, and every registry entry has a folder.
+    let dirs = widget_dirs();
+    for (_, dir) in &dirs {
+        let id = dir
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default()
+            .to_string();
+        if !registry_ids.contains(&id) {
+            eprintln!(
+                "govern ui: FAIL: widget folder {id:?} has no widgets::REGISTRY entry in widgets/mod.rs (M3-05)"
+            );
+            ok = false;
+        }
+    }
+    for r in &registry_ids {
+        let found = dirs.iter().any(|(_, d)| {
+            d.file_name()
+                .and_then(|n| n.to_str())
+                .map(|n| n == r)
+                .unwrap_or(false)
+        });
+        if !found {
+            eprintln!(
+                "govern ui: FAIL: REGISTRY entry {r:?} has no widget folder under crates/ui/src/widgets/"
+            );
+            ok = false;
+        }
+    }
+    // Gallery coverage: `gallery.section.widget.<id>` in both locales + the id used in gallery sources.
+    let collect = |raw: &str| -> Vec<String> {
+        raw.parse::<toml::Table>()
+            .ok()
+            .and_then(|t| t.get("messages").and_then(|v| v.as_table()).cloned())
+            .map(|messages| {
+                let mut keys = Vec::new();
+                ui_toml_keys(&messages, "", &mut keys);
+                keys
+            })
+            .unwrap_or_default()
+    };
+    let en = std::fs::read_to_string(root().join("data/locales/en.toml")).unwrap_or_default();
+    let ro = std::fs::read_to_string(root().join("data/locales/ro.toml")).unwrap_or_default();
+    let (en_keys, ro_keys) = (collect(&en), collect(&ro));
+    let mut gallery_sources = Vec::new();
+    ui_rust_sources(&root().join("gallery/src"), &mut gallery_sources);
+    let mut gallery_text = String::new();
+    for p in &gallery_sources {
+        if let Ok(s) = std::fs::read_to_string(p) {
+            gallery_text.push_str(&s);
+        }
+    }
+    for id in &registry_ids {
+        let key = format!("gallery.section.widget.{id}");
+        if !en_keys.contains(&key) || !ro_keys.contains(&key) {
+            eprintln!("govern ui: FAIL: widget {id:?} lacks {key:?} in en+ro locales (M3-05)");
+            ok = false;
+        }
+        if !gallery_text.contains(&format!("\"{id}\"")) {
+            eprintln!(
+                "govern ui: FAIL: widget {id:?} is not referenced from gallery/src (the COMPONENTS section must render it, M3-05)"
+            );
+            ok = false;
+        }
+    }
+    (ok, registry_ids.len())
 }

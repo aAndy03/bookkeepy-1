@@ -4,11 +4,14 @@
 //! `docs/registry/gpui-kit-components.toml`, so the registry lives here even while the
 //! section implementations are being rebuilt.
 //!
-//! STATUS: all section implementations were scrapped for the M3 gallery rebuild; the
-//! inventory entries are marked `exception` ("re-demo pending") until the new
-//! sheet-based sections land. Re-add a section with one `section!(module, "id", Layer)`
-//! line below + the `gallery.section.<id>` keys in data/locales/{en,ro}.toml + flip the
-//! component's registry entry back to `covered`.
+//! STATUS (M3-03): the sheet-based rebuild has landed — the sections below are the live
+//! M3 gallery; the inventory's remaining `exception` entries are components that are
+//! system-level or feature-gated, each with a justified note in
+//! `docs/registry/gpui-kit-components.toml` (M3-04). To add a section: one
+//! `section!(module, "id", Layer)` line below + the `gallery.section.<id>` keys in
+//! data/locales/{en,ro}.toml + (for gpui-kit components) flip the registry entry to
+//! `covered`; for a new Bookkeepy widget: a folder under crates/ui/src/widgets + a
+//! `widgets::REGISTRY` entry (M3-05) + `gallery.section.widget.<id>` keys.
 
 use gpui_kit::{Context, Window};
 
@@ -125,14 +128,83 @@ pub const SECTIONS: &[SectionSpec] = &[
     section!(ours_board, "ours-board", Ours),
 ];
 
-/// `Layer::sections` in registry order (sidebar groups).
-pub fn sections_by_layer() -> Vec<(Layer, Vec<&'static SectionSpec>)> {
+/// Group a (possibly filtered) spec list into sidebar layer groups, preserving order.
+pub fn group_by_layer(specs: &[&'static SectionSpec]) -> Vec<(Layer, Vec<&'static SectionSpec>)> {
     let mut out: Vec<(Layer, Vec<&'static SectionSpec>)> = Vec::new();
-    for spec in SECTIONS {
+    for spec in specs {
         match out.last_mut() {
             Some((layer, specs)) if *layer == spec.layer => specs.push(spec),
             _ => out.push((spec.layer, vec![spec])),
         }
     }
     out
+}
+
+/// M3-06 — gallery search/filter across sections: match the query (case-insensitive)
+/// against the section id AND its title in BOTH locales, so filtering is
+/// locale-independent. Empty query returns everything.
+pub fn filter_sections(query: &str) -> Vec<&'static SectionSpec> {
+    let q = query.trim().to_lowercase();
+    SECTIONS
+        .iter()
+        .filter(|spec| {
+            q.is_empty()
+                || spec.id.to_lowercase().contains(&q)
+                || bookkeepy_i18n::t(bookkeepy_i18n::Locale::En, spec.title_key)
+                    .to_lowercase()
+                    .contains(&q)
+                || bookkeepy_i18n::t(bookkeepy_i18n::Locale::Ro, spec.title_key)
+                    .to_lowercase()
+                    .contains(&q)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_query_returns_all_sections() {
+        assert_eq!(filter_sections("").len(), SECTIONS.len());
+        assert_eq!(filter_sections("   ").len(), SECTIONS.len());
+    }
+
+    #[test]
+    fn matches_by_id_case_insensitively() {
+        let hits = filter_sections("ORGANISMS-TABLE");
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].id, "organisms-table");
+    }
+
+    #[test]
+    fn matches_localized_titles_in_both_locales() {
+        for locale in [bookkeepy_i18n::Locale::En, bookkeepy_i18n::Locale::Ro] {
+            let title = bookkeepy_i18n::t(locale, "gallery.section.organisms-table");
+            assert!(
+                filter_sections(&title)
+                    .iter()
+                    .any(|s| s.id == "organisms-table"),
+                "title in {locale:?} must match"
+            );
+        }
+    }
+
+    #[test]
+    fn no_match_returns_empty() {
+        assert!(filter_sections("zzz-no-such-section").is_empty());
+    }
+
+    #[test]
+    fn grouping_accounts_for_all_specs() {
+        let all: Vec<&'static SectionSpec> = SECTIONS.iter().collect();
+        let groups = group_by_layer(&all);
+        let total: usize = groups.iter().map(|(_, v)| v.len()).sum();
+        assert_eq!(total, SECTIONS.len());
+        // Filtering then grouping must account for exactly the filtered specs.
+        let hits = filter_sections("atoms");
+        let grouped = group_by_layer(&hits);
+        let grouped_total: usize = grouped.iter().map(|(_, v)| v.len()).sum();
+        assert_eq!(grouped_total, hits.len());
+    }
 }

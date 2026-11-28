@@ -194,7 +194,7 @@ title = "Diff"
 section = "viz"
 docs = "https://gpui-kit.com/component/diff/"
 status = "exception"
-note = "Section scrapped in the M3 gallery rebuild; re-demo pending in the new sheet-based gallery."
+note = "Justified (M3-04): Diff is an editor surface needing a DiffState document entity, not a section card. Un-exception criterion: the M4 audit-log diff view demos it live against two audit snapshots in a dedicated section."
 
 [[component]]
 id = "dock"
@@ -226,7 +226,7 @@ title = "FocusTrap"
 section = "molecules-structure"
 docs = "https://gpui-kit.com/component/focus-trap/"
 status = "exception"
-note = "Section scrapped in the M3 gallery rebuild; re-demo pending in the new sheet-based gallery."
+note = "Justified (M3-04): FocusTrap is behavioral (keyboard focus containment), invisible as a card — the gallery shell itself runs inside it (main.rs window). Un-exception criterion: a SYSTEM section demos focus trapping in a modal with a visible focus ring trace."
 
 [[component]]
 id = "form"
@@ -354,7 +354,7 @@ title = "NativeMenu"
 section = "organisms-shell"
 docs = "https://gpui-kit.com/component/native-menu/"
 status = "exception"
-note = "Section scrapped in the M3 gallery rebuild; re-demo pending in the new sheet-based gallery."
+note = "Justified (M3-04): NativeMenu is the OS-level menu bar, exercised by the gallery binary itself (main.rs) — it cannot nest inside a gallery section. Un-exception criterion: a SYSTEM section demos menu-bar construction with accelerators."
 
 [[component]]
 id = "notification"

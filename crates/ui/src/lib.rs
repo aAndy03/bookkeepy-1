@@ -21,4 +21,6 @@ pub mod fonts;
 /// The design-language toolkit (token accessors + per-family preset modules, M3-02).
 pub mod language;
 pub mod theme;
+/// The capability-trait manager — the only mutation path for widget traits (RULE-UI-012).
+pub mod traits;
 pub mod widgets;

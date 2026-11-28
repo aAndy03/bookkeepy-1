@@ -883,6 +883,7 @@ dependencies = [
  "bookkeepy-core",
  "bookkeepy-primary-data",
  "gpui-kit",
+ "toml 1.2.2+spec-1.1.0",
 ]
 
 [[package]]

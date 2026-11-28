@@ -8,6 +8,7 @@
 //! `organisms::sync_line`; C1 also demos the live SSOT `Amount` widget.
 
 use bookkeepy_core::{CurrencyCode, Money};
+use bookkeepy_i18n::Locale;
 use bookkeepy_ui::api::language::popups::{MenuIx, menu_item, menu_separator, popup_surface};
 use bookkeepy_ui::api::language::{custom, organisms, prim_hsla, role_hsla};
 use bookkeepy_ui::api::widgets::atoms::amount::Amount;
@@ -31,6 +32,103 @@ pub struct Ours;
 /// Caption cell used across the sheet (specimen label under/over the part).
 fn cap(cx: &gpui_kit::App, key: &str) -> gpui_kit::Div {
     kit::overline(cx, tr(cx, key))
+}
+
+/// The live specimen of one registered widget (M3-05): the gallery renders the SSOT
+/// source + its trait variants live. New widgets add one match arm here (and a
+/// `gallery.section.widget.<id>` locale pair — `govern ui` enforces both).
+fn live_specimen(id: &str) -> Option<gpui_kit::Div> {
+    use bookkeepy_ui::api::widgets::atoms::amount::Amount;
+    match id {
+        "amount" => {
+            static RON: std::sync::OnceLock<CurrencyCode> = std::sync::OnceLock::new();
+            let ron = RON
+                .get_or_init(|| {
+                    CurrencyCode::new("RON")
+                        .unwrap_or_else(|_| unreachable!("RON is a valid ISO shape"))
+                })
+                .clone();
+            Some(h_flex().items_end().gap(px(32.)).children([
+                Amount::new(Money::new(-14250, ron.clone())),
+                Amount::new(Money::new(840000, ron.clone())).signed(),
+                Amount::new(Money::zero(ron)),
+            ]))
+        }
+        _ => None,
+    }
+}
+
+/// The registry-driven live-widgets block (M3-05, RULE-UI-006/008/012): one card per
+/// `widgets::REGISTRY` entry — live specimen, version, the traits resolved through the
+/// traits manager from the widget's `meta.toml`, and its version history.
+fn widgets_block(cx: &gpui_kit::App, subtle: gpui_kit::Hsla) -> gpui_kit::Div {
+    use bookkeepy_ui::api::traits::TraitSet;
+    use bookkeepy_ui::api::widgets::REGISTRY;
+
+    let locale = Prefs::locale(cx);
+    let cards: Vec<gpui_kit::Div> = REGISTRY
+        .iter()
+        .map(|entry| {
+            let meta: toml::Table = entry.meta_toml.parse().unwrap_or_default();
+            let widget = meta
+                .get("widget")
+                .and_then(|w| w.as_table())
+                .cloned()
+                .unwrap_or_default();
+            let version = widget
+                .get("version")
+                .and_then(|v| v.as_integer())
+                .unwrap_or(0);
+            // Traits resolved through the manager (RULE-UI-012) — never re-parsed ad hoc.
+            let traits =
+                TraitSet::resolve_meta(entry.id, entry.meta_toml).unwrap_or(TraitSet::EMPTY);
+            let title = tr(cx, &format!("gallery.section.widget.{}", entry.id));
+            let meta_line = format!(
+                "{} v{} · {} {} · {} {}",
+                entry.layer,
+                version,
+                tr(cx, "gallery.ours.widgets.traits"),
+                traits,
+                tr(cx, "gallery.ours.widgets.version"),
+                version,
+            );
+            let mut history = v_flex().gap(px(4.));
+            if let Some(changelog) = meta.get("changelog").and_then(|c| c.as_array()) {
+                for entry_c in changelog {
+                    let v = entry_c
+                        .get("version")
+                        .and_then(|v| v.as_integer())
+                        .unwrap_or(0);
+                    let summary_key = match locale {
+                        Locale::En => "summary_en",
+                        Locale::Ro => "summary_ro",
+                    };
+                    let summary = entry_c
+                        .get(summary_key)
+                        .and_then(|s| s.as_str())
+                        .unwrap_or_default();
+                    history = history.child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(subtle)
+                            .child(format!("v{v} — {summary}")),
+                    );
+                }
+            }
+            v_flex()
+                .gap(px(8.))
+                .child(kit::group_title(cx, title))
+                .child(div().text_size(px(12.)).text_color(subtle).child(meta_line))
+                .child(live_specimen(entry.id).unwrap_or_else(div))
+                .child(history)
+        })
+        .collect();
+    kit::group(
+        cx,
+        "gallery.ours.widgets.title",
+        "gallery.ours.widgets.hint",
+        v_flex().gap_8().children(cards),
+    )
 }
 
 impl gpui_kit::Render for Ours {
@@ -763,6 +861,9 @@ impl gpui_kit::Render for Ours {
             ]),
         );
 
+        // ── Live widgets · registry-driven (M3-05, RULE-UI-006/008/012) ──────
+        let widgets_group = widgets_block(cx, subtle);
+
         v_flex()
             .size_full()
             .p(px(48.))
@@ -777,5 +878,6 @@ impl gpui_kit::Render for Ours {
             .child(c8_group)
             .child(c9_group)
             .child(c10_group)
+            .child(widgets_group)
     }
 }

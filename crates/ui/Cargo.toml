@@ -21,5 +21,7 @@ workspace = true
 # so `cargo::unused_dependencies` stays quiet).
 bookkeepy-primary-data.workspace = true
 bookkeepy-core.workspace = true
+# Parsing widget `meta.toml` in the traits manager (TraitSet::resolve_meta, RULE-UI-012).
+toml.workspace = true
 # The ONE UI dependency (ADR-0007).
 gpui-kit.workspace = true

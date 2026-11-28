@@ -91,7 +91,7 @@ id = "xtask"
 path = "xtask"
 kind = "tool"
 status = "active"
-summary = "Governors (data, errors, events, adr, docs, deps, net, lints, perf, ui, meta, seams — RULE-GOV-001/RULE-SEAM-001), new-crate/new-adr scaffolders, hooks, doctor, check, licenses. Dev tool (allow unwrap/expect)."
+summary = "Governors (data, errors, events, adr, docs, deps, net, lints, perf, ui, meta, seams — RULE-GOV-001/RULE-SEAM-001), new-crate/new-adr scaffolders, hooks, doctor, check, licenses. `govern ui` runs 6 checks incl. traits-manager drift (RULE-UI-012: registry↔ids parity, RESERVED, no direct setters, variants via traits_mut) and widget REGISTRY↔gallery coverage (M3-05/07). Dev tool (allow unwrap/expect)."
 adr = []
 
 # Planned engines are registered when their crate is scaffolded (storage M1, ledger M2, …).
@@ -141,13 +141,13 @@ id = "ui"
 path = "crates/ui"
 kind = "crate"
 status = "active"
-summary = "The ONE component set (M3, ADR-0017): theme bridge data/theme→gpui-kit ThemeConfig (dark native + light mirror), design-language layer in ui/src/language/ (20 family modules, groups/organisms sub-split — M3-02), vendored Phosphor icons at ui/assets/icons/phosphor (M3-01, RULE-REF-001), capability-trait registry (algebra, signed, selectable, timeline, compare, menu — applied via builder endpoints, RULE-UI-011), widget layers widgets/{atoms,molecules,organisms} (seed: amount atom + signed variant + zero edge case + meta.toml v1). Public surface = api/ (RULE-SSOT-001, RULE-UI-004)."
-adr = ["ADR-0017", "ADR-0007"]
+summary = "The ONE component set (M3, ADR-0017): theme bridge data/theme→gpui-kit ThemeConfig (dark native + light mirror), design-language layer in ui/src/language/ (20 family modules, groups/organisms sub-split — M3-02), vendored Phosphor icons at ui/assets/icons/phosphor (M3-01, RULE-REF-001), capability-trait registry + TRAITS MANAGER (capabilities::REGISTERED SSOT; traits/ TraitSet + typed ids compile-time bound to the registry, variants toggle only via traits_mut() — RULE-UI-011/012, ADR-0029), widget layers widgets/{atoms,molecules,organisms} with REGISTRY SSOT (seed: amount atom + signed variant + zero edge case + meta.toml v1 — M3-05). Public surface = api/ (RULE-SSOT-001, RULE-UI-004)."
+adr = ["ADR-0017", "ADR-0007", "ADR-0029"]
 
 [[item]]
 id = "gallery"
 path = "gallery"
 kind = "crate"
 status = "active"
-summary = "Component gallery binary (M3, RULE-UI-006/008): ALL published gpui-kit styled components demoed across 16 atomic-arranged sections (+ ours: Bookkeepy widgets + version history from ui crate meta.toml); EN/RO locales + dark/light theme from the same tokens; shortcuts bound from data/shortcuts.toml; gallery-first workflow — a harness over bookkeepy-ui, never a second copy."
+summary = "Component gallery binary (M3, RULE-UI-006/008): ALL published gpui-kit styled components demoed across 18 atomic-arranged sections (+ ours: Bookkeepy widgets rendered live from ui widgets::REGISTRY with meta.toml version history — M3-05); sidebar search/filter over sections matching id + en/ro titles (M3-06); EN/RO locales + dark/light theme from the same tokens; shortcuts bound from data/shortcuts.toml; gallery-first workflow — a harness over bookkeepy-ui, never a second copy."
 adr = ["ADR-0017", "ADR-0007"]

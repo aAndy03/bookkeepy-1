@@ -254,6 +254,21 @@ retry loop; after `max_attempts` it lands in `failed` for manual retry.
   engines expose one `api/` function per operation (RULE-SSOT-001), so traits/behaviors are
   applied at well-defined endpoints on both sides of the stack — that is what makes the app
   easy to grow without drift.
+- **Traits manager (RULE-UI-012, ADR-0029, added M3-A):** capability traits never touch code
+  directly. A widget holds a `traits::TraitSet` (bit set over `capabilities::REGISTERED`)
+  and exposes `traits_mut()` as the ONLY mutation endpoint; variant files toggle through it
+  (`self.traits_mut().enable(traits::ids::SIGNED)`). The typed ids in `traits::ids` are
+  compile-time asserted against the registry; `govern ui` checks the reverse direction,
+  that every registered trait is consumed by a widget meta or RESERVED with a reason, and
+  that no direct setter exists in a widget folder. So an endpoint update and its trait
+  declaration can never silently diverge. Backend analog: one `api/` function per operation
+  per engine — traits/behaviors attach at those endpoints only.
+- **Visual audit (RULE-UI-013, added M3-A):** the design language is verified VISUALLY, not
+  only by tokens — every gallery section / live component is screenshot-audited (png/svg)
+  against its `references/designlanguage` sheet before approval and after any restyle;
+  audit screenshots live in gitignored `references/audit/` (never build inputs, RULE-REF-001).
+  The restyle techniques (theme bridge over `data/theme` tokens + `language/` preset modules,
+  M3-02) are the only sanctioned ways to change a component's look.
 
 ## 4.10 Audit vs app history vs undo (RULE-AUD-001, RULE-UNDO-001) + never-block (RULE-UX-001, ADR-0014)
 
