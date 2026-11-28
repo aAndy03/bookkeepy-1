@@ -246,6 +246,14 @@ retry loop; after `max_attempts` it lands in `failed` for manual retry.
 - `ui` depends only on `app-services::api` + `contracts` (RULE-UI-004); presenters are the
   SSOT for view models; session state per RULE-STATE-001 (persisted in `ui_state`, intuitively
   clearable, never touching posted data).
+- **Widget endpoints (RULE-UI-011, added M3-A):** every widget exposes its full surface as
+  **builder endpoints on the source struct** — e.g. `Amount::new(money).signed()`,
+  `Amount::zero(currency)`. A variant/edge case lives in its own file and only *toggles a
+  registered capability trait through such an endpoint*; callers never construct variant
+  structs directly and never reach into private fields. Same rule on the backend:
+  engines expose one `api/` function per operation (RULE-SSOT-001), so traits/behaviors are
+  applied at well-defined endpoints on both sides of the stack — that is what makes the app
+  easy to grow without drift.
 
 ## 4.10 Audit vs app history vs undo (RULE-AUD-001, RULE-UNDO-001) + never-block (RULE-UX-001, ADR-0014)
 

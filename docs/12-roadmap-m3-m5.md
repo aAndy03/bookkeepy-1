@@ -20,8 +20,8 @@ Extension of doc 10's milestone table. Doc 10 keeps the *milestones*; THIS file 
 
 ## M3-A — Gallery completion & component inventory hardening `[ui]` (M3-01…M3-12)
 
-- [ ] M3-01 Vendor the Phosphor SVG set into a TRACKED path (`crates/ui/assets/icons/phosphor/{regular,duotone}/…` + license) and repoint all 80 `include_str!`s out of gitignored `references/` — RULE-REF-001/RULE-UI-010; fresh-clone `cargo xtask check` green. Guard: `govern lints` references-scan + clean-worktree build.
-- [ ] M3-02 Split `crates/ui/src/language.rs` (6972 lines) into `language/` one-file-per-family (`shell.rs`, `surface.rs`, `display.rs`, …) — RULE-MOD-002. Guard: `govern lints` file-size note + clippy clean.
+- [x] M3-01 Vendor the Phosphor SVG set into a TRACKED path (`crates/ui/assets/icons/phosphor/{regular,duotone}/…` + LICENSE) and repointed all 79 `include_str!`s out of gitignored `references/` — RULE-REF-001/RULE-UI-010; fresh-clone `cargo xtask check` green. Guard: `govern lints` references-scan (added on main, fired on the PR) + clean-worktree build.
+- [x] M3-02 Split `crates/ui/src/language.rs` (6972 lines) into `language/` one-file-per-family (20 modules; `groups`/`organisms` further sub-split into `include!`d part files, all < 600 lines) — RULE-MOD-002. Guard: `cargo check -p bookkeepy-ui` + 14 ui tests + full gate.
 - [ ] M3-03 Fix stale STATUS comment in `gallery/src/sections/mod.rs` (sections exist; inventory is 74 covered / 6 exceptions). Guard: `govern ui` inventory↔sections cross-check.
 - [ ] M3-04 Re-demo the 6 `exception` inventory components or justify each note. Guard: `govern ui` counts exceptions.
 - [ ] M3-05 Add gallery section for every new Bookkeepy widget as it lands (gallery-first, RULE-UI-006): section + `gallery.section.<id>` en/ro keys + inventory entry. Guard: `govern ui`.

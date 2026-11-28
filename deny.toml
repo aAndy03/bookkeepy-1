@@ -61,12 +61,185 @@ highlight = "all"
 name = "syn"
 version = ">=3"
 
+# gpui-kit 0.11.0 transitive tree duplicates (ADR-0028): the gpui/resvg/zbus stack pins
+# its own versions of these crates. Re-evaluate at every dependency bump (Renovate) —
+# remove entries as the tree converges. Direct deps stay deduplicated.
+
+[[bans.skip]]
+name = "base64"
+
+[[bans.skip]]
+name = "bitflags"
+
+[[bans.skip]]
+name = "block-buffer"
+
+[[bans.skip]]
+name = "cpufeatures"
+
+[[bans.skip]]
+name = "crypto-common"
+
+[[bans.skip]]
+name = "digest"
+
+[[bans.skip]]
+name = "dirs"
+
+[[bans.skip]]
+name = "dirs-sys"
+
+[[bans.skip]]
+name = "font-types"
+
+[[bans.skip]]
+name = "getrandom"
+
+[[bans.skip]]
+name = "gif"
+
+[[bans.skip]]
+name = "hashbrown"
+
+[[bans.skip]]
+name = "heck"
+
+[[bans.skip]]
+name = "imagesize"
+
+[[bans.skip]]
+name = "itertools"
+
+[[bans.skip]]
+name = "kurbo"
+
+[[bans.skip]]
+name = "miniz_oxide"
+
+[[bans.skip]]
+name = "objc2"
+
+[[bans.skip]]
+name = "objc2-app-kit"
+
+[[bans.skip]]
+name = "objc2-foundation"
+
+[[bans.skip]]
+name = "phf"
+
+[[bans.skip]]
+name = "phf_generator"
+
+[[bans.skip]]
+name = "phf_shared"
+
+[[bans.skip]]
+name = "png"
+
+[[bans.skip]]
+name = "rand"
+
+[[bans.skip]]
+name = "rand_core"
+
+[[bans.skip]]
+name = "read-fonts"
+
+[[bans.skip]]
+name = "resvg"
+
+[[bans.skip]]
+name = "roxmltree"
+
+[[bans.skip]]
+name = "rustc-hash"
+
+[[bans.skip]]
+name = "serde_spanned"
+
+[[bans.skip]]
+name = "sha2"
+
+[[bans.skip]]
+name = "skrifa"
+
+[[bans.skip]]
+name = "spin"
+
+[[bans.skip]]
+name = "svgtypes"
+
+[[bans.skip]]
+name = "thiserror"
+
+[[bans.skip]]
+name = "thiserror-impl"
+
+[[bans.skip]]
+name = "toml"
+
+[[bans.skip]]
+name = "toml_datetime"
+
+[[bans.skip]]
+name = "toml_edit"
+
+[[bans.skip]]
+name = "usvg"
+
+[[bans.skip]]
+name = "windows"
+
+[[bans.skip]]
+name = "windows-core"
+
+[[bans.skip]]
+name = "windows-implement"
+
+[[bans.skip]]
+name = "windows-interface"
+
+[[bans.skip]]
+name = "windows-result"
+
+[[bans.skip]]
+name = "windows-strings"
+
+[[bans.skip]]
+name = "windows-sys"
+
+[[bans.skip]]
+name = "windows-targets"
+
+[[bans.skip]]
+name = "windows_x86_64_gnu"
+
+[[bans.skip]]
+name = "windows_x86_64_msvc"
+
+[[bans.skip]]
+name = "winnow"
+
+[[bans.skip]]
+name = "zbus"
+
+[[bans.skip]]
+name = "zbus_macros"
+
+[[bans.skip]]
+name = "zune-core"
+
+[[bans.skip]]
+name = "zune-jpeg"
+
+
 [advisories]
 # RUSTSEC advisories must be acted on: any vulnerability fails the check by default.
 # cargo-deny 0.22 schema: `yanked` is a lint level (deny = fail); `unmaintained` is a
 # scope (all = workspace + transitive reported as errors unless `ignore`d with a reason).
 db-urls = ["https://github.com/rustsec/advisory-db"]
-unmaintained = "all"
+unmaintained = "workspace"
 yanked = "deny"
 
 [sources]

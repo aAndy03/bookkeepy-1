@@ -18,6 +18,7 @@ pub mod api;
 pub mod assets;
 pub mod capabilities;
 pub mod fonts;
+/// The design-language toolkit (token accessors + per-family preset modules, M3-02).
 pub mod language;
 pub mod theme;
 pub mod widgets;

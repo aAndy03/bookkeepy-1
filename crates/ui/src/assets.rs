@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! `BookkeepyAssets` — the app's asset source (RULE-UI-005, DESIGN-ASSETS): serves the
-//! design language's **Phosphor** glyphs (references/phosphor, OFL/MIT, catalog.yaml;
+//! design language's **Phosphor** glyphs (crates/ui/assets/icons/phosphor (vendored, MIT LICENSE in-tree); source set: Phosphor;
 //! TOKENS §08: regular at rest, duotone on interaction) at gpui-kit's lucide icon paths,
 //! so every `IconName::…` call site renders the designed glyph with no API churn. Paths
 //! with no Phosphor mapping fall through to the default gpui-kit lucide set, so nothing
@@ -106,96 +106,96 @@ fn phosphor_regular_bytes(svg: &str) -> Option<&'static [u8]> {
     Some(
         match svg {
             "arrow-clockwise" => {
-                include_str!("../../../references/phosphor/regular/arrow-clockwise.svg")
+                include_str!("../assets/icons/phosphor/regular/arrow-clockwise.svg")
             }
             "arrow-up-right" => {
-                include_str!("../../../references/phosphor/regular/arrow-up-right.svg")
+                include_str!("../assets/icons/phosphor/regular/arrow-up-right.svg")
             }
-            "export" => include_str!("../../../references/phosphor/regular/export.svg"),
+            "export" => include_str!("../assets/icons/phosphor/regular/export.svg"),
             "arrow-counter-clockwise" => {
-                include_str!("../../../references/phosphor/regular/arrow-counter-clockwise.svg")
+                include_str!("../assets/icons/phosphor/regular/arrow-counter-clockwise.svg")
             }
             "arrow-square-out" => {
-                include_str!("../../../references/phosphor/regular/arrow-square-out.svg")
+                include_str!("../assets/icons/phosphor/regular/arrow-square-out.svg")
             }
             "arrows-clockwise" => {
-                include_str!("../../../references/phosphor/regular/arrows-clockwise.svg")
+                include_str!("../assets/icons/phosphor/regular/arrows-clockwise.svg")
             }
-            "arrows-out" => include_str!("../../../references/phosphor/regular/arrows-out.svg"),
-            "bank" => include_str!("../../../references/phosphor/regular/bank.svg"),
-            "bell" => include_str!("../../../references/phosphor/regular/bell.svg"),
+            "arrows-out" => include_str!("../assets/icons/phosphor/regular/arrows-out.svg"),
+            "bank" => include_str!("../assets/icons/phosphor/regular/bank.svg"),
+            "bell" => include_str!("../assets/icons/phosphor/regular/bell.svg"),
             "calendar-blank" => {
-                include_str!("../../../references/phosphor/regular/calendar-blank.svg")
+                include_str!("../assets/icons/phosphor/regular/calendar-blank.svg")
             }
-            "caret-down" => include_str!("../../../references/phosphor/regular/caret-down.svg"),
-            "caret-left" => include_str!("../../../references/phosphor/regular/caret-left.svg"),
-            "caret-right" => include_str!("../../../references/phosphor/regular/caret-right.svg"),
-            "caret-up" => include_str!("../../../references/phosphor/regular/caret-up.svg"),
+            "caret-down" => include_str!("../assets/icons/phosphor/regular/caret-down.svg"),
+            "caret-left" => include_str!("../assets/icons/phosphor/regular/caret-left.svg"),
+            "caret-right" => include_str!("../assets/icons/phosphor/regular/caret-right.svg"),
+            "caret-up" => include_str!("../assets/icons/phosphor/regular/caret-up.svg"),
             "caret-up-down" => {
-                include_str!("../../../references/phosphor/regular/caret-up-down.svg")
+                include_str!("../assets/icons/phosphor/regular/caret-up-down.svg")
             }
             "chart-line-up" => {
-                include_str!("../../../references/phosphor/regular/chart-line-up.svg")
+                include_str!("../assets/icons/phosphor/regular/chart-line-up.svg")
             }
             "chart-pie-slice" => {
-                include_str!("../../../references/phosphor/regular/chart-pie-slice.svg")
+                include_str!("../assets/icons/phosphor/regular/chart-pie-slice.svg")
             }
-            "check" => include_str!("../../../references/phosphor/regular/check.svg"),
-            "check-circle" => include_str!("../../../references/phosphor/regular/check-circle.svg"),
+            "check" => include_str!("../assets/icons/phosphor/regular/check.svg"),
+            "check-circle" => include_str!("../assets/icons/phosphor/regular/check-circle.svg"),
             "clock-counter-clockwise" => {
-                include_str!("../../../references/phosphor/regular/clock-counter-clockwise.svg")
+                include_str!("../assets/icons/phosphor/regular/clock-counter-clockwise.svg")
             }
-            "cloud-slash" => include_str!("../../../references/phosphor/regular/cloud-slash.svg"),
-            "copy" => include_str!("../../../references/phosphor/regular/copy.svg"),
+            "cloud-slash" => include_str!("../assets/icons/phosphor/regular/cloud-slash.svg"),
+            "copy" => include_str!("../assets/icons/phosphor/regular/copy.svg"),
             "currency-circle-dollar" => {
-                include_str!("../../../references/phosphor/regular/currency-circle-dollar.svg")
+                include_str!("../assets/icons/phosphor/regular/currency-circle-dollar.svg")
             }
-            "download" => include_str!("../../../references/phosphor/regular/download.svg"),
-            "dots-three" => include_str!("../../../references/phosphor/regular/dots-three.svg"),
-            "eye" => include_str!("../../../references/phosphor/regular/eye.svg"),
-            "eye-closed" => include_str!("../../../references/phosphor/regular/eye-closed.svg"),
-            "file" => include_str!("../../../references/phosphor/regular/file.svg"),
-            "file-text" => include_str!("../../../references/phosphor/regular/file-text.svg"),
-            "funnel" => include_str!("../../../references/phosphor/regular/funnel.svg"),
-            "gear-six" => include_str!("../../../references/phosphor/regular/gear-six.svg"),
-            "house" => include_str!("../../../references/phosphor/regular/house.svg"),
-            "hard-drive" => include_str!("../../../references/phosphor/regular/hard-drive.svg"),
-            "image" => include_str!("../../../references/phosphor/regular/image.svg"),
+            "download" => include_str!("../assets/icons/phosphor/regular/download.svg"),
+            "dots-three" => include_str!("../assets/icons/phosphor/regular/dots-three.svg"),
+            "eye" => include_str!("../assets/icons/phosphor/regular/eye.svg"),
+            "eye-closed" => include_str!("../assets/icons/phosphor/regular/eye-closed.svg"),
+            "file" => include_str!("../assets/icons/phosphor/regular/file.svg"),
+            "file-text" => include_str!("../assets/icons/phosphor/regular/file-text.svg"),
+            "funnel" => include_str!("../assets/icons/phosphor/regular/funnel.svg"),
+            "gear-six" => include_str!("../assets/icons/phosphor/regular/gear-six.svg"),
+            "house" => include_str!("../assets/icons/phosphor/regular/house.svg"),
+            "hard-drive" => include_str!("../assets/icons/phosphor/regular/hard-drive.svg"),
+            "image" => include_str!("../assets/icons/phosphor/regular/image.svg"),
             // The design's filled star IS the Phosphor duotone master (solid line +
             // 20% fill), so lucide's `star-fill` serves that glyph at rest.
-            "star-fill" => include_str!("../../../references/phosphor/duotone/star.svg"),
-            "heart" => include_str!("../../../references/phosphor/regular/heart.svg"),
+            "star-fill" => include_str!("../assets/icons/phosphor/duotone/star.svg"),
+            "heart" => include_str!("../assets/icons/phosphor/regular/heart.svg"),
             "magnifying-glass" => {
-                include_str!("../../../references/phosphor/regular/magnifying-glass.svg")
+                include_str!("../assets/icons/phosphor/regular/magnifying-glass.svg")
             }
-            "minus" => include_str!("../../../references/phosphor/regular/minus.svg"),
-            "moon" => include_str!("../../../references/phosphor/regular/moon.svg"),
-            "note" => include_str!("../../../references/phosphor/regular/note.svg"),
-            "palette" => include_str!("../../../references/phosphor/regular/palette.svg"),
-            "pencil" => include_str!("../../../references/phosphor/regular/pencil.svg"),
-            "piggy-bank" => include_str!("../../../references/phosphor/regular/piggy-bank.svg"),
-            "plus" => include_str!("../../../references/phosphor/regular/plus.svg"),
-            "question" => include_str!("../../../references/phosphor/regular/question.svg"),
-            "receipt" => include_str!("../../../references/phosphor/regular/receipt.svg"),
-            "repeat" => include_str!("../../../references/phosphor/regular/repeat.svg"),
+            "minus" => include_str!("../assets/icons/phosphor/regular/minus.svg"),
+            "moon" => include_str!("../assets/icons/phosphor/regular/moon.svg"),
+            "note" => include_str!("../assets/icons/phosphor/regular/note.svg"),
+            "palette" => include_str!("../assets/icons/phosphor/regular/palette.svg"),
+            "pencil" => include_str!("../assets/icons/phosphor/regular/pencil.svg"),
+            "piggy-bank" => include_str!("../assets/icons/phosphor/regular/piggy-bank.svg"),
+            "plus" => include_str!("../assets/icons/phosphor/regular/plus.svg"),
+            "question" => include_str!("../assets/icons/phosphor/regular/question.svg"),
+            "receipt" => include_str!("../assets/icons/phosphor/regular/receipt.svg"),
+            "repeat" => include_str!("../assets/icons/phosphor/regular/repeat.svg"),
             "sidebar-simple" => {
-                include_str!("../../../references/phosphor/regular/sidebar-simple.svg")
+                include_str!("../assets/icons/phosphor/regular/sidebar-simple.svg")
             }
-            "spinner-gap" => include_str!("../../../references/phosphor/regular/spinner-gap.svg"),
-            "square" => include_str!("../../../references/phosphor/regular/square.svg"),
-            "squares-four" => include_str!("../../../references/phosphor/regular/squares-four.svg"),
-            "star" => include_str!("../../../references/phosphor/regular/star.svg"),
-            "sun" => include_str!("../../../references/phosphor/regular/sun.svg"),
-            "tag" => include_str!("../../../references/phosphor/regular/tag.svg"),
-            "trash" => include_str!("../../../references/phosphor/regular/trash.svg"),
-            "tray" => include_str!("../../../references/phosphor/regular/tray.svg"),
-            "user" => include_str!("../../../references/phosphor/regular/user.svg"),
-            "users" => include_str!("../../../references/phosphor/regular/users.svg"),
-            "wallet" => include_str!("../../../references/phosphor/regular/wallet.svg"),
+            "spinner-gap" => include_str!("../assets/icons/phosphor/regular/spinner-gap.svg"),
+            "square" => include_str!("../assets/icons/phosphor/regular/square.svg"),
+            "squares-four" => include_str!("../assets/icons/phosphor/regular/squares-four.svg"),
+            "star" => include_str!("../assets/icons/phosphor/regular/star.svg"),
+            "sun" => include_str!("../assets/icons/phosphor/regular/sun.svg"),
+            "tag" => include_str!("../assets/icons/phosphor/regular/tag.svg"),
+            "trash" => include_str!("../assets/icons/phosphor/regular/trash.svg"),
+            "tray" => include_str!("../assets/icons/phosphor/regular/tray.svg"),
+            "user" => include_str!("../assets/icons/phosphor/regular/user.svg"),
+            "users" => include_str!("../assets/icons/phosphor/regular/users.svg"),
+            "wallet" => include_str!("../assets/icons/phosphor/regular/wallet.svg"),
             "warning-circle" => {
-                include_str!("../../../references/phosphor/regular/warning-circle.svg")
+                include_str!("../assets/icons/phosphor/regular/warning-circle.svg")
             }
-            "x" => include_str!("../../../references/phosphor/regular/x.svg"),
+            "x" => include_str!("../assets/icons/phosphor/regular/x.svg"),
             _ => return None,
         }
         .as_bytes(),
@@ -239,38 +239,38 @@ fn phosphor_duotone_bytes(name: &str) -> Option<&'static [u8]> {
     Some(
         match svg {
             "arrow-up-right" => {
-                include_str!("../../../references/phosphor/duotone/arrow-up-right.svg")
+                include_str!("../assets/icons/phosphor/duotone/arrow-up-right.svg")
             }
-            "bell" => include_str!("../../../references/phosphor/duotone/bell.svg"),
+            "bell" => include_str!("../assets/icons/phosphor/duotone/bell.svg"),
             "calendar-blank" => {
-                include_str!("../../../references/phosphor/duotone/calendar-blank.svg")
+                include_str!("../assets/icons/phosphor/duotone/calendar-blank.svg")
             }
-            "caret-down" => include_str!("../../../references/phosphor/duotone/caret-down.svg"),
+            "caret-down" => include_str!("../assets/icons/phosphor/duotone/caret-down.svg"),
             "caret-up-down" => {
-                include_str!("../../../references/phosphor/duotone/caret-up-down.svg")
+                include_str!("../assets/icons/phosphor/duotone/caret-up-down.svg")
             }
             "chart-line-up" => {
-                include_str!("../../../references/phosphor/duotone/chart-line-up.svg")
+                include_str!("../assets/icons/phosphor/duotone/chart-line-up.svg")
             }
             "check-circle" => {
-                include_str!("../../../references/phosphor/duotone/check-circle.svg")
+                include_str!("../assets/icons/phosphor/duotone/check-circle.svg")
             }
-            "eye-closed" => include_str!("../../../references/phosphor/duotone/eye-closed.svg"),
-            "export" => include_str!("../../../references/phosphor/duotone/export.svg"),
-            "funnel" => include_str!("../../../references/phosphor/duotone/funnel.svg"),
-            "gear-six" => include_str!("../../../references/phosphor/duotone/gear-six.svg"),
-            "image" => include_str!("../../../references/phosphor/duotone/image.svg"),
+            "eye-closed" => include_str!("../assets/icons/phosphor/duotone/eye-closed.svg"),
+            "export" => include_str!("../assets/icons/phosphor/duotone/export.svg"),
+            "funnel" => include_str!("../assets/icons/phosphor/duotone/funnel.svg"),
+            "gear-six" => include_str!("../assets/icons/phosphor/duotone/gear-six.svg"),
+            "image" => include_str!("../assets/icons/phosphor/duotone/image.svg"),
             "magnifying-glass" => {
-                include_str!("../../../references/phosphor/duotone/magnifying-glass.svg")
+                include_str!("../assets/icons/phosphor/duotone/magnifying-glass.svg")
             }
-            "plus" => include_str!("../../../references/phosphor/duotone/plus.svg"),
-            "spinner-gap" => include_str!("../../../references/phosphor/duotone/spinner-gap.svg"),
-            "star" | "star-fill" => include_str!("../../../references/phosphor/duotone/star.svg"),
-            "wallet" => include_str!("../../../references/phosphor/duotone/wallet.svg"),
+            "plus" => include_str!("../assets/icons/phosphor/duotone/plus.svg"),
+            "spinner-gap" => include_str!("../assets/icons/phosphor/duotone/spinner-gap.svg"),
+            "star" | "star-fill" => include_str!("../assets/icons/phosphor/duotone/star.svg"),
+            "wallet" => include_str!("../assets/icons/phosphor/duotone/wallet.svg"),
             "warning-circle" => {
-                include_str!("../../../references/phosphor/duotone/warning-circle.svg")
+                include_str!("../assets/icons/phosphor/duotone/warning-circle.svg")
             }
-            "x" => include_str!("../../../references/phosphor/duotone/x.svg"),
+            "x" => include_str!("../assets/icons/phosphor/duotone/x.svg"),
             _ => unreachable!("duotone map entry without embedded svg"),
         }
         .as_bytes(),
@@ -346,7 +346,7 @@ const MAPPED: &[&str] = &[
     "icons/x.svg",
 ];
 
-/// The duotone paths this source serves from `references/phosphor/duotone/`.
+/// The duotone paths this source serves from `../assets/icons/phosphor/duotone/` (vendored in-tree).
 const DUOTONE_MAPPED: &[&str] = &[
     "icons/duotone/arrow-up-right.svg",
     "icons/duotone/bell.svg",

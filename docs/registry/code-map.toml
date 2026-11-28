@@ -141,7 +141,7 @@ id = "ui"
 path = "crates/ui"
 kind = "crate"
 status = "active"
-summary = "The ONE component set (M3, ADR-0017): theme bridge data/theme→gpui-kit ThemeConfig (dark native + light mirror), capability-trait registry (ui/src/capabilities.rs: algebra, signed, selectable, timeline, compare, menu), widget layers widgets/{atoms,molecules,organisms} (seed: amount atom + signed variant + zero edge case + meta.toml v1). Public surface = api/ (RULE-SSOT-001, RULE-UI-004)."
+summary = "The ONE component set (M3, ADR-0017): theme bridge data/theme→gpui-kit ThemeConfig (dark native + light mirror), design-language layer in ui/src/language/ (20 family modules, groups/organisms sub-split — M3-02), vendored Phosphor icons at ui/assets/icons/phosphor (M3-01, RULE-REF-001), capability-trait registry (algebra, signed, selectable, timeline, compare, menu — applied via builder endpoints, RULE-UI-011), widget layers widgets/{atoms,molecules,organisms} (seed: amount atom + signed variant + zero edge case + meta.toml v1). Public surface = api/ (RULE-SSOT-001, RULE-UI-004)."
 adr = ["ADR-0017", "ADR-0007"]
 
 [[item]]

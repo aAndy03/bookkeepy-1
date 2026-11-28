@@ -603,6 +603,14 @@ Backend half of M3, done here (UI prompts for the other agent are listed at the 
 
 ## M3 UI (2026-11-24) — gallery + `ui` crate scaffold (the UI half of M3, ADR-0017)
 
+**M3-A landed on the `m3-ui-gallery` PR branch (2026-11-25):** M3-01 vendored all 79 Phosphor
+SVGs into tracked `crates/ui/assets/icons/phosphor/` (+ MIT LICENSE) and repointed every
+`include_str!` out of gitignored `references/` (fresh clones compile again — guarded by
+`govern lints` RULE-REF-001); M3-02 split the 6972-line `language.rs` into `language/`
+20 family modules, with `groups`/`organisms` sub-split into `include!`d part files (all
+< 600 lines). RULE-UI-011 added (doc 04 §4.9): widget variants/edge cases are applied only
+via builder endpoints on the source struct (`Amount::new(m).signed()`).
+
 - **`crates/ui` (`bookkeepy-ui`)** — the ONE component set: the theme bridge
   (`data/theme/` tokens → gpui-kit `ThemeConfig`, dark native + light mirror), the
   capability-trait registry (`src/capabilities.rs`, incl. the new `signed` trait),
