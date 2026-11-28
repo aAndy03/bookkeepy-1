@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "bookkeepy-app"
+description = "The Bookkeepy 1 binary (M3-C): thin boot shell — CLI, single instance, window state, channel, panic hook, boot plan, system context, first run — over the app-services/ui crates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "bookkeepy"
+path = "src/main.rs"
+
+[dependencies]
+bookkeepy-core.workspace = true
+bookkeepy-primary-data.workspace = true
+bookkeepy-build-info.workspace = true
+bookkeepy-contracts.workspace = true
+bookkeepy-profile.workspace = true
+bookkeepy-logging.workspace = true
+bookkeepy-diagnostics.workspace = true
+bookkeepy-storage.workspace = true
+bookkeepy-app-services.workspace = true
+bookkeepy-i18n.workspace = true
+bookkeepy-ui.workspace = true
+gpui-kit.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+jiff.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -73,14 +73,24 @@ impl NotifyStack {
     }
 }
 
+/// Ensure the global stack exists (the app shell sets it at boot; the gallery may not —
+/// `global_mut` panics on a missing global, so lazily install the default instead).
+fn ensure_stack(cx: &mut App) {
+    if cx.try_global::<NotifyStack>().is_none() {
+        cx.set_global(NotifyStack::default());
+    }
+}
+
 /// Push a notification onto the global stack (the shared `notify` helper).
 pub fn notify(cx: &mut App, n: Notification) {
+    ensure_stack(cx);
     cx.global_mut::<NotifyStack>().items.push(n);
     cx.refresh_windows();
 }
 
 /// Dismiss the notification at `index` (toast close button / dialog OK).
 pub fn dismiss(cx: &mut App, index: usize) {
+    ensure_stack(cx);
     let stack = cx.global_mut::<NotifyStack>();
     if index < stack.items.len() {
         stack.items.remove(index);

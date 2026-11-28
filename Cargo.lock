@@ -694,6 +694,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "bookkeepy-app"
+version = "0.1.0"
+dependencies = [
+ "bookkeepy-app-services",
+ "bookkeepy-build-info",
+ "bookkeepy-contracts",
+ "bookkeepy-core",
+ "bookkeepy-diagnostics",
+ "bookkeepy-i18n",
+ "bookkeepy-logging",
+ "bookkeepy-primary-data",
+ "bookkeepy-profile",
+ "bookkeepy-storage",
+ "bookkeepy-ui",
+ "gpui-kit",
+ "jiff",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "bookkeepy-app-services"
 version = "0.1.0"
 dependencies = [

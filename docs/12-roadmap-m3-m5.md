@@ -53,16 +53,25 @@ Extension of doc 10's milestone table. Doc 10 keeps the *milestones*; THIS file 
 
 ## M3-C — `app` binary: window, single instance, displays `[be+ui]` (M3-27…M3-36)
 
-- [ ] M3-27 `app/` thin binary crate: gpui-kit app boot, DI, run. Guard: smoke boot test.
-- [ ] M3-28 Single instance: second launch sends argv to the running instance and exits 0; existing window focuses (ADR-0016; lock already returns BK-STORE-0004). Guard: two-process test.
-- [ ] M3-29 Window rect/display restore from `ui_state` on boot (multi-display aware). Guard: kv round-trip + restore logic test.
-- [ ] M3-30 Window state persisted on move/resize/close (debounced). Guard: ui_state write test.
-- [ ] M3-31 Dev/release channel switch (RULE-CHANNEL-001): dev-only surfaces gated. Guard: channel-gated module test.
-- [ ] M3-32 Panic hook + diagnostic bundle on crash (BK-APP-0001 copy-diagnostic). Guard: diagnostics test exists; wire into app.
-- [ ] M3-33 Boot progress surface (load-policies boot steps) with cold-start budget check (INV-LOAD-001). Guard: boot_ms vs `perf-budgets.toml` assertion in app test.
-- [ ] M3-34 System-context collection (displays/DPI/CPU/RAM/OS/tz) local-only, listed in settings (doc 08). Guard: `govern net` + diagnostics bundle content test.
-- [ ] M3-35 First-run detection → onboarding flow entry. Guard: ui_state flag test.
-- [ ] M3-36 CLI args: open profile by id, import file path forwarding to instance. Guard: argv parse tests.
+- [x] M3-27 `crates/app` landed (registered in code-map): `main.rs` is a thin shell; all logic is window-less-testable modules; `shell::Shell` is the DI root over app-services `App`; `shell_view.rs` is the minimal root view (real screens in M3-D). Guard: 17 app tests incl. boot-with-bad-argv (BK-APP-0002).
+- [x] M3-28 `single_instance.rs`: profile lock via `storage::lock` (BK-STORE-0004 on conflict); on conflict the second process atomically writes its argv JSON to the profile inbox (`instance.inbox.json`, temp+rename) and exits 0; the primary polls `read_inbox` and focuses. Local files only (govern net). Guard: lock-conflict + inbox round-trip tests.
+- [x] M3-29 `window_state.rs`: `WindowState` (x/y/w/h/display) persisted in `ui_state` key `window.state`; `choose_display` prefers the stored display, falls back to primary then first (never panics on empty). Guard: kv round-trip test on a temp db + choose_display test.
+- [x] M3-30 `window_state::Debouncer`: move/resize events coalesce (only latest pending), `flush_if_due` after the delay, `flush` on close; injected clock. Guard: debounce coalescing test + kv write test.
+- [x] M3-31 `channel.rs`: channel fixed at build time via build-info `BOOKKEEPY_CHANNEL`; `Channel::dev_surfaces_allowed()` gates dev-only surfaces; release never shows them. Guard: channel test.
+- [x] M3-32 wired: `Shell::boot` installs `diagnostics::install_panic_hook()` as boot step `diagnostics_logging`; fatal surfaces carry the `bookkeepy-diagnostic@1` copy action (BK-APP-0001); sysctx lands in the bundle. Guard: diagnostics crate tests + sysctx bundle-content test.
+- [x] M3-33 `boot.rs`: canonical steps from `data/load-policies.toml` (test asserts storage BOOT_STEPS are a subsequence), `BootProgress` tracks done/failed (non-fatal), `check_cold_start_budget(boot_ms)` vs `perf-budgets.toml` cold_start max — over-max is a diagnostic, never a crash. Guard: budget + subsequence tests.
+- [x] M3-34 `sysctx.rs`: local-only collection (OS/arch via std, cpu cores via available_parallelism, tz via jiff tzdb, channel; displays filled by the window layer) — no network (govern net); added to diagnostic bundles and listed for Settings. Guard: collect + bundle-content tests.
+- [x] M3-35 `firstrun.rs`: `ui_state` flag `onboarding.done`; absent = first run → onboarding (F17), never blocking. Guard: flag round-trip test.
+- [x] M3-36 `cli.rs`: `--profile <id>` / `--import <path>`, strict (unknown flags = BK-APP-0002); forwarding payload is JSON via the inbox. Guard: parse + round-trip tests.
+
+## M3-A/B design review follow-ups (vision subagent, recorded — NOT yet scheduled)
+
+From the SVG/code review of M3-A/B (owner excluded templates T1/T2/T4 and the board canvas — do not design those):
+- Promote charts to REGISTRY widgets (sparkline atom; line/bar/donut organisms) with hover crosshair + tooltip, fed by the timeline scope; `data-1..8` colors.
+- Finish the timeline A/B compare lane (B as steel ghost + Δ label) + lens/filter chips row.
+- C4 "Day tick" day rail; empty + loading (skeleton) states for table/timeline/notify/charts; `amount` masked as a trait; motion tokens demoed.
+- Reconcile surface-role mismatch: TOKENS sheet reads background neutral-825 / surface neutral-800 vs colors.toml neutral-925 / neutral-900 — decide the SSOT.
+- `board-note` #D9C66B literal: consider a named palette hue so light mode mirrors it deliberately.
 
 ## M3-D — First screens `[ui]` (M3-37…M3-54)
 

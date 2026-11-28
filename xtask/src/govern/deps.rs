@@ -134,6 +134,27 @@ pub(super) fn deps() -> bool {
             "bookkeepy-app-services",
         ],
     );
+    // The app binary: the TOP layer — composes every layer (doc 03); nothing depends
+    // on it. M3-C.
+    allowed.insert(
+        "bookkeepy-app",
+        vec![
+            "bookkeepy-core",
+            "bookkeepy-contracts",
+            "bookkeepy-primary-data",
+            "bookkeepy-build-info",
+            "bookkeepy-bus",
+            "bookkeepy-profile",
+            "bookkeepy-logging",
+            "bookkeepy-diagnostics",
+            "bookkeepy-storage",
+            "bookkeepy-shared",
+            "bookkeepy-ledger",
+            "bookkeepy-app-services",
+            "bookkeepy-i18n",
+            "bookkeepy-ui",
+        ],
+    );
     // The gallery harness: the ui crate (the one component set) + the data layers
     // for locale/theme/shortcut source material — never app-services (demo-only UI).
     allowed.insert(

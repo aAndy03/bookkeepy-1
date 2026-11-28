@@ -145,6 +145,14 @@ summary = "The ONE component set (M3, ADR-0017): theme bridge data/theme→gpui-
 adr = ["ADR-0017", "ADR-0007", "ADR-0029"]
 
 [[item]]
+id = "app"
+path = "crates/app"
+kind = "crate"
+status = "active"
+summary = "The bookkeepy binary (M3-C, M3-27..M3-36): thin main over window-less testable modules — cli (M3-36), single_instance (M3-28, ADR-0016 inbox forwarding), window_state (M3-29/30 ui_state persist + debounced), channel (M3-31 RULE-CHANNEL-001), boot (M3-33 INV-LOAD-001 budget check), sysctx (M3-34 local-only context), firstrun (M3-35), shell (M3-27 DI root) + shell_view scaffold."
+adr = ["ADR-0016", "ADR-0021"]
+
+[[item]]
 id = "gallery"
 path = "gallery"
 kind = "crate"
