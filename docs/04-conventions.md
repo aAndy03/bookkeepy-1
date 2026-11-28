@@ -374,3 +374,20 @@ crates, dangling paths, invalid statuses or missing successors.
    cases enumerated in `edge_*.rs` against the doc-10 register; propagation traced (4.14);
    docs updated in the canonical place; CHANGELOG entry; SPDX header present (`govern
    lints`); new crates/engines registered in `docs/registry/code-map.toml` (4.16).
+
+## 4.19 Assets, references, and file-growth policies (RULE-REF-001, RULE-UI-010, RULE-DATA-005)
+
+- **RULE-REF-001 — references/ is inspiration, never a build input.** `references/`
+  (skills, fintecheng.txt, designlanguage, phosphor) is gitignored and exists only on
+  machines that downloaded it. Anything the BUILD needs (icons, fonts, theme values) must
+  be a TRACKED file (`crates/ui/assets/…`, `crates/ui/fonts/…`, `data/theme/…`) or a
+  primary-data file. `govern lints` fails on any `include_str!`/`include_bytes!` pointing
+  into `references/` — a fresh clone must compile (this exact bug shipped in the M3-UI PR:
+  80 untracked SVG embeds broke clippy/test from a clean checkout).
+- **RULE-UI-010 — UI assets are tracked, licensed, and registered.** Icons/fonts land in
+  tracked asset dirs with their license file, and are referenced by NAME via
+  `data/theme/icons.toml` (never a raw path or px in code, RULE-UI-005).
+- **RULE-DATA-005 — file growth splits, never crams.** When a primary-data or locale file
+  outgrows ~one screen of review (rule of thumb: >800 lines), it becomes a directory with
+  an `index.toml` (extends RULE-DATA-003) — e.g. `data/locales/en/` once `en.toml` passes
+  that size. The loader reads the directory; govern data validates the split.

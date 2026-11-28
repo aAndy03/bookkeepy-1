@@ -964,6 +964,20 @@ fn lints() -> bool {
             );
             ok = false;
         }
+        // RULE-REF-001: build inputs must be TRACKED — include_str!/include_bytes! may
+        // never point into the gitignored references/ dir (it exists only on machines
+        // that downloaded the skills; a fresh clone must compile).
+        for line in content.lines() {
+            if (line.contains("include_str!") || line.contains("include_bytes!"))
+                && line.contains("references/")
+            {
+                eprintln!(
+                    "govern lints: FAIL (RULE-REF-001): {} embeds a file from gitignored references/ — vendor it into a tracked path",
+                    f.display()
+                );
+                ok = false;
+            }
+        }
     }
     if ok {
         println!(
