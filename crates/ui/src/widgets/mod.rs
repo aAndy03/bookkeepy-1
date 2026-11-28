@@ -22,13 +22,48 @@ pub struct WidgetEntry {
     pub meta_toml: &'static str,
 }
 
+/// The active UI locale for locale-aware widgets (the `date` atom). The app/gallery
+/// shell sets this global at startup and on every locale switch (single writer).
+pub struct UiLocale(pub bookkeepy_i18n::Locale);
+
+impl gpui_kit::Global for UiLocale {}
+
+/// The active UI locale (reference locale `en` until the shell sets the global).
+pub fn active_locale(cx: &gpui_kit::App) -> bookkeepy_i18n::Locale {
+    cx.try_global::<UiLocale>()
+        .map(|g| g.0)
+        .unwrap_or(bookkeepy_i18n::Locale::En)
+}
+
 /// The widget registry — every Bookkeepy widget that exists. The gallery renders one
 /// live specimen + version history per entry (gallery-first, RULE-UI-006).
-pub const REGISTRY: &[WidgetEntry] = &[WidgetEntry {
-    id: "amount",
-    layer: "atoms",
-    meta_toml: atoms::amount::META_TOML,
-}];
+pub const REGISTRY: &[WidgetEntry] = &[
+    WidgetEntry {
+        id: "amount",
+        layer: "atoms",
+        meta_toml: atoms::amount::META_TOML,
+    },
+    WidgetEntry {
+        id: "date",
+        layer: "atoms",
+        meta_toml: atoms::date::META_TOML,
+    },
+    WidgetEntry {
+        id: "currency-code",
+        layer: "atoms",
+        meta_toml: atoms::currency_code::META_TOML,
+    },
+    WidgetEntry {
+        id: "text-input",
+        layer: "atoms",
+        meta_toml: atoms::text_input::META_TOML,
+    },
+    WidgetEntry {
+        id: "table",
+        layer: "organisms",
+        meta_toml: organisms::table::META_TOML,
+    },
+];
 
 #[cfg(test)]
 mod tests {

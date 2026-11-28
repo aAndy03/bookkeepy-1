@@ -136,6 +136,9 @@ impl Gallery {
             Locale::En => Locale::Ro,
             Locale::Ro => Locale::En,
         };
+        let locale = prefs.locale;
+        // Locale-aware widgets (the `date` atom) read the ui-crate global.
+        cx.global_mut::<bookkeepy_ui::api::widgets::UiLocale>().0 = locale;
         cx.refresh_windows();
     }
 
@@ -203,11 +206,17 @@ impl Gallery {
             sidebar = sidebar.child(group);
         }
         // M3 bugfix: the search input sits ABOVE the sidebar in a plain container —
-        // inside `Sidebar::header` it rendered but never took focus/edits.
+        // inside `Sidebar::header` it rendered but never took focus/edits. The wrapper
+        // must NOT be w_full: the sidebar preset fixes the column width from
+        // data/theme/layout.toml, and a full-width wrapper would squeeze the content
+        // area to zero (the "empty main view" bug).
+        let sidebar_w =
+            gpui_kit::px(bookkeepy_primary_data::theme::layout().sidebar_expanded_px as f32);
         v_flex()
-            .w_full()
+            .w(sidebar_w)
             .child(
                 div()
+                    .id("gallery-search")
                     .p_2()
                     .w_full()
                     .child(Input::new(&self.search).w_full()),

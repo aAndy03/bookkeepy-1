@@ -27,3 +27,4 @@ jiff.workspace = true
 # Parsing the ui crate's widget `meta.toml` for the version-history panel (RULE-UI-008).
 serde.workspace = true
 toml.workspace = true
+

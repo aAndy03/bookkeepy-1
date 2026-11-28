@@ -75,12 +75,11 @@ pub(crate) fn ui_widget_meta() -> (bool, usize) {
             );
             ok = false;
         }
-        if id
-            != widget_dir
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or_default()
-        {
+        let folder = widget_dir
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default();
+        if id.replace('-', "_") != folder {
             eprintln!("govern ui: FAIL: {where_}: [widget] id must equal the folder name");
             ok = false;
         }

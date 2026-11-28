@@ -33,7 +33,7 @@ pub(crate) fn ui_widget_registry() -> (bool, usize) {
             .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or_default()
-            .to_string();
+            .replace('_', "-");
         if !registry_ids.contains(&id) {
             eprintln!(
                 "govern ui: FAIL: widget folder {id:?} has no widgets::REGISTRY entry in widgets/mod.rs (M3-05)"
@@ -45,7 +45,7 @@ pub(crate) fn ui_widget_registry() -> (bool, usize) {
         let found = dirs.iter().any(|(_, d)| {
             d.file_name()
                 .and_then(|n| n.to_str())
-                .map(|n| n == r)
+                .map(|n| n.replace('_', "-") == *r)
                 .unwrap_or(false)
         });
         if !found {

@@ -3,3 +3,6 @@
 //! is a component + its capability-trait variants + its edge cases + `meta.toml`.
 
 pub mod amount;
+pub mod currency_code;
+pub mod date;
+pub mod text_input;

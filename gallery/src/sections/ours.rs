@@ -19,8 +19,8 @@ use gpui_kit::assets::IconName;
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::switch::Switch;
 use gpui_kit::{
-    AnyView, AppContext as _, Context, ParentElement as _, SharedString, Styled as _, Window, div,
-    px,
+    AnyView, AppContext as _, Context, IntoElement as _, ParentElement as _, SharedString,
+    Styled as _, Window, div, px,
 };
 use std::collections::HashMap;
 
@@ -58,9 +58,10 @@ fn cap(cx: &gpui_kit::App, key: &str) -> gpui_kit::Div {
 /// The live specimen of one registered widget (M3-05), rendered under a trait set —
 /// the M3-09 playground drives it through `with_traits`. New widgets add one match arm
 /// here (and a `gallery.section.widget.<id>` locale pair — `govern ui` enforces both).
-fn live_specimen(id: &str, traits: &TraitSet) -> Option<gpui_kit::Div> {
+fn live_specimen(cx: &gpui_kit::App, id: &str, traits: &TraitSet) -> Option<gpui_kit::AnyElement> {
     match id {
         "amount" => {
+            let _ = traits;
             static RON: std::sync::OnceLock<CurrencyCode> = std::sync::OnceLock::new();
             let ron = RON
                 .get_or_init(|| {
@@ -68,11 +69,80 @@ fn live_specimen(id: &str, traits: &TraitSet) -> Option<gpui_kit::Div> {
                         .unwrap_or_else(|_| unreachable!("RON is a valid ISO shape"))
                 })
                 .clone();
-            Some(h_flex().items_end().gap(px(32.)).children([
-                Amount::new(Money::new(-14250, ron.clone())).with_traits(traits),
-                Amount::new(Money::new(840000, ron.clone())).with_traits(traits),
-                Amount::new(Money::zero(ron)).with_traits(traits),
-            ]))
+            Some(
+                h_flex()
+                    .items_end()
+                    .gap(px(32.))
+                    .children([
+                        Amount::new(Money::new(-14250, ron.clone())).with_traits(traits),
+                        Amount::new(Money::new(840000, ron.clone())).with_traits(traits),
+                        Amount::new(Money::zero(ron)).with_traits(traits),
+                    ])
+                    .into_any_element(),
+            )
+        }
+        "date" => Some(
+            h_flex()
+                .items_end()
+                .gap(px(32.))
+                .children([
+                    bookkeepy_ui::api::widgets::atoms::date::DateAtom::new(jiff::civil::date(
+                        2026, 1, 5,
+                    )),
+                    bookkeepy_ui::api::widgets::atoms::date::DateAtom::new(jiff::civil::date(
+                        1999, 12, 31,
+                    )),
+                ])
+                .into_any_element(),
+        ),
+        "currency-code" => {
+            let ron = CurrencyCode::new("RON")
+                .unwrap_or_else(|_| unreachable!("RON is a valid ISO shape"));
+            let eur = CurrencyCode::new("EUR")
+                .unwrap_or_else(|_| unreachable!("EUR is a valid ISO shape"));
+            Some(
+                h_flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .children([
+                        bookkeepy_ui::api::widgets::atoms::currency_code::CurrencyCodeAtom::new(
+                            ron,
+                        ),
+                        bookkeepy_ui::api::widgets::atoms::currency_code::CurrencyCodeAtom::new(
+                            eur,
+                        ),
+                    ])
+                    .into_any_element(),
+            )
+        }
+        "text-input" => Some(
+            v_flex()
+                .gap(px(8.))
+                .children([
+                    bookkeepy_ui::api::widgets::atoms::text_input::TextInput::new(
+                        "142,50 + 7,50",
+                        tr(cx, "gallery.search.placeholder"),
+                    )
+                    .algebra(),
+                    bookkeepy_ui::api::widgets::atoms::text_input::TextInput::new(
+                        "",
+                        tr(cx, "gallery.search.placeholder"),
+                    ),
+                ])
+                .into_any_element(),
+        ),
+        "table" => {
+            use bookkeepy_ui::api::widgets::organisms::table::{Table, TableRow};
+            let rows = ["Rent", "Groceries", "Transport"]
+                .into_iter()
+                .map(|l| TableRow { label: l.into() })
+                .collect();
+            Some(
+                Table::new(rows)
+                    .selectable()
+                    .with_selection(&Default::default())
+                    .into_any_element(),
+            )
         }
         _ => None,
     }
@@ -172,7 +242,10 @@ impl Ours {
                     .child(div().text_size(px(12.)).text_color(subtle).child(meta_line))
                     .child(cap(cx, "gallery.ours.widgets.playground"))
                     .child(playground_row)
-                    .child(live_specimen(entry.id, &live_traits).unwrap_or_else(div))
+                    .child(
+                        live_specimen(cx, entry.id, &live_traits)
+                            .unwrap_or_else(|| div().into_any_element()),
+                    )
                     .child(cap(cx, "gallery.ours.widgets.history"))
                     .child(history),
             );

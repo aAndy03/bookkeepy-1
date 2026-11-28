@@ -51,6 +51,9 @@ fn main() {
             bookkeepy_ui::theme::apply(bookkeepy_primary_data::theme::Mode::Dark, cx);
             // Runtime prefs (locale + mode) as a gpui global; switching refreshes windows.
             cx.set_global(app::Prefs::default());
+            cx.set_global(bookkeepy_ui::api::widgets::UiLocale(
+                bookkeepy_i18n::Locale::En,
+            ));
             bind_shortcuts(cx);
             // `--section <id>` deep-links a gallery section (used by the screenshot
             // harness in references/ tooling; unknown ids fall back to the first).

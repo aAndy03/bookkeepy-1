@@ -269,6 +269,21 @@ retry loop; after `max_attempts` it lands in `failed` for manual retry.
   and selection goes only through `TraitSet::set_variant` (coded error BK-UI-TRAIT-003).
   `govern ui` enforces registry↔const parity. Example: `timeline` has day/week/month/
   trimester/year variants (F19 scopes).
+- **Widget meta schema v1 — frozen (RULE-UI-008, M3-17):** every widget `meta.toml` has
+  exactly `[widget]` (`id` kebab-case = folder name with `_`→`-`, `version` int ≥ 1,
+  `layer` = its folder, `source` = `source.rs`, `traits` ⊆ `capabilities::REGISTERED`),
+  optional `[[variant]]` (`id`, `trait` registered, `file` = sibling `variant_*.rs`) and
+  `[[edge_case]]` (`id`, `file` = sibling `edge_case_*.rs`), and a non-empty
+  `[[changelog]]` whose versions cover exactly `1..=widget.version` with `summary_en` +
+  `summary_ro`. **Version bump rule:** any change to a widget's public surface or look
+  bumps `version` and appends a `[[changelog]]` entry (en+ro); breaking changes that
+  alter behavior of existing call sites are noted in the summary. `govern ui` check 4
+  enforces the schema; the gallery renders the changelog as version history.
+- **Capability registry review (M3-16):** every registered trait has a `doc` and is
+  either consumed by ≥1 widget `meta.toml` (signed→amount, algebra→text-input,
+  selectable→table) or listed in `traits::ids::RESERVED` with a reason
+  (timeline/compare/menu — bound when the F19/F21 screens land). `govern ui` check 5
+  fails on drift.
 - **Visual check is a principle, not an artifact (RULE-UI-013, added M3-A):** when rendered
   output (screenshot/png/svg of a gallery section or app screen) is available, inspect it
   with vision and tweak the design through the sanctioned styling language only — the theme

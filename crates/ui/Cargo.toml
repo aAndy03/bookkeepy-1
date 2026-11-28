@@ -21,7 +21,15 @@ workspace = true
 # so `cargo::unused_dependencies` stays quiet).
 bookkeepy-primary-data.workspace = true
 bookkeepy-core.workspace = true
+# Locale-aware widgets (the `date` atom formats per active locale; RULE-ERR-002).
+bookkeepy-i18n.workspace = true
+# Civil dates for the `date` atom (workspace-pinned, tzdb via primary data).
+jiff.workspace = true
 # Parsing widget `meta.toml` in the traits manager (TraitSet::resolve_meta, RULE-UI-012).
 toml.workspace = true
 # The ONE UI dependency (ADR-0007).
 gpui-kit.workspace = true
+
+[dev-dependencies]
+# proptest for the algebra evaluator guard (M3-19, RULE-TEST-001).
+proptest.workspace = true

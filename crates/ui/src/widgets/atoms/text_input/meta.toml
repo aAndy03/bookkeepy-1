@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Widget metadata — RULE-UI-008 (schema v1, frozen M3-17).
+
+[widget]
+id = "text-input"
+version = 1
+layer = "atoms"
+source = "source.rs"
+traits = ["algebra"]
+
+[[variant]]
+id = "algebra"
+trait = "algebra"
+file = "variant_algebra.rs"
+
+[[changelog]]
+version = 1
+summary_en = "Seed atom (M3-19): text input with the `algebra` capability — expressions in + - * / evaluate inline (proptest-guarded evaluator); placeholder comes from data/locales (RULE-UI-005)."
+summary_ro = "Atom inițial (M3-19): câmp text cu capabilitatea `algebra` — expresiile în + - * / se evaluează inline (evaluator guardat de proptest); placeholder din data/locales (RULE-UI-005)."
