@@ -18,8 +18,6 @@ bookkeepy-contracts.workspace = true
 bookkeepy-bus.workspace = true
 bookkeepy-storage.workspace = true
 bookkeepy-ledger.workspace = true
-# Read-model SQL for the screens' queries (M3-D) — same version as storage.
-rusqlite.workspace = true
 jiff.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
