@@ -96,11 +96,11 @@ From the SVG/code review of M3-A/B (owner excluded templates T1/T2/T4 and the bo
 
 ## M3-E — Timeline spine, filters, state `[be+ui]` (M3-55…M3-64)
 
-- [ ] M3-55 `engine_timeline` backend: global scope state in ui_state (day/week/month/trimester/year/custom). Guard: scope math tests (shared helper).
-- [ ] M3-56 Timeline UI component bound to scope; all timeline-aware components re-render on change. Guard: subscription test via bus.
-- [ ] M3-57 Filters (accounts/categories/tags/payees/status) applied centrally. Guard: query builder tests.
+- [x] M3-55 `engine_timeline` backend: `ui::state::TimelineState` global over the `TimeScope` engine (day/week/month/trimester/year), persisted in ui_state (`ui.timeline.scope`). Guard: scope encode/decode + math tests.
+- [x] M3-56 Shell scope bar bound to the global; screens subscribe via `observe_global` and reload on revision bump (transactions screen wired). Guard: observe_global subscription + presenter tests.
+- [x] M3-57 Central `Filters` global (`ui::state::FiltersState`) mapped onto the ledger `TxFilter` seam (accounts/categories/tags/payees/statuses/text + lane range). Guard: ledger multi-dimension SQL test + encode round-trip.
 - [ ] M3-58 Compare mode (period vs period) — components render delta variants. Guard: diff helper tests.
-- [ ] M3-59 ui_state persistence of scope+filters+selection per session; clear affordance. Guard: kv round-trip.
+- [x] M3-59 scope+filters persisted per profile in `ui_state` (app-services `api::ui_state`, storage kv); clear-filters affordance in the scope bar. Guard: kv round-trip + ui_state tests.
 - [ ] M3-60 Draft recovery: unsaved form drafts saved to `drafts/`, self-check lists them, UI offers restore. Guard: selfcheck drafts test exists; add writer + UI.
 - [ ] M3-61 a11y pass: focus order, ARIA via accesskit, contrast. Guard: checklist.
 - [ ] M3-62 EN/RO full coverage of new surfaces. Guard: `govern errors`/`govern ui` parity.

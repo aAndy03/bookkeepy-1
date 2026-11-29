@@ -24,6 +24,8 @@ pub mod i18n;
 pub mod language;
 /// App screens (M3-D): pure presenters + thin views over the widget layer.
 pub mod screens;
+/// Global UI state (M3-E): timeline scope + central filters, persisted via `ui_state`.
+pub mod state;
 /// User-facing surfaces + the shared `notify` helper (M3-23, RULE-ERR-005).
 pub mod surfaces;
 /// The UI test harness docs + window-less testing pattern (M3-26, doc 09 UI row).

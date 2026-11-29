@@ -47,20 +47,47 @@ pub fn accounts_with_balances(
         .collect())
 }
 
-/// Filter for the transactions list (M3-41; timeline/filter wiring lands in M3-E —
-/// this struct is the seam).
+/// Filter for the transactions list (M3-41/M3-57): the central `Filters` state of the
+/// app maps onto this seam. Empty vec = no restriction on that dimension.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TxFilter {
-    /// Restrict to one account (via its postings).
-    pub account: Option<EntityId>,
-    /// Value-time range start (inclusive, UTC).
+    /// Restrict to these accounts (via their postings).
+    pub accounts: Vec<EntityId>,
+    /// Value-time range start (inclusive, UTC) — the timeline scope's lane start.
     pub from_ts: Option<Timestamp>,
-    /// Value-time range end (exclusive, UTC).
+    /// Value-time range end (exclusive, UTC) — the timeline scope's lane end.
     pub to_ts: Option<Timestamp>,
     /// Status filter.
-    pub status: Option<TxStatus>,
+    pub statuses: Vec<TxStatus>,
     /// Payee filter.
-    pub payee: Option<EntityId>,
+    pub payees: Vec<EntityId>,
+    /// Category filter.
+    pub categories: Vec<EntityId>,
+    /// Tag filter (a tx matches when it carries ANY of these tags).
+    pub tags: Vec<EntityId>,
+    /// Free-text search over the note and the payee name (case-insensitive).
+    pub text: Option<String>,
+}
+
+/// Append `col IN (?,…)` for a non-empty id list; returns the SQL fragment.
+fn in_clause(col: &str, ids: &[EntityId], args: &mut Vec<String>) -> Option<String> {
+    if ids.is_empty() {
+        return None;
+    }
+    for id in ids {
+        args.push(id.to_string());
+    }
+    Some(format!(
+        "{col} IN ({})",
+        ids.iter().map(|_| "?").collect::<Vec<_>>().join(",")
+    ))
+}
+
+/// Escape a user string for a SQL `LIKE … ESCAPE '\'` pattern.
+fn like_escape(s: &str) -> String {
+    s.replace('\\', "\\\\")
+        .replace('%', "\\%")
+        .replace('_', "\\_")
 }
 
 /// One transactions-table row (M3-41): the tx + display amount + names.
@@ -88,19 +115,60 @@ pub fn transactions_page(
          FROM transactions t WHERE t.replaces IS NULL",
     );
     let mut args: Vec<String> = Vec::new();
-    if let Some(a) = filter.account {
+    if !filter.accounts.is_empty() {
+        // A tx "belongs" to an account when one of its postings hits that account.
+        let marks = filter
+            .accounts
+            .iter()
+            .map(|_| "?")
+            .collect::<Vec<_>>()
+            .join(",");
+        for a in &filter.accounts {
+            args.push(a.to_string());
+        }
+        sql.push_str(&format!(
+            " AND EXISTS (SELECT 1 FROM postings p WHERE p.entry_id=t.entry_id AND p.account_id IN ({marks}))"
+        ));
+    }
+    if !filter.statuses.is_empty() {
+        let marks = filter
+            .statuses
+            .iter()
+            .map(|_| "?")
+            .collect::<Vec<_>>()
+            .join(",");
+        for s in &filter.statuses {
+            args.push(s.as_str().to_string());
+        }
+        sql.push_str(&format!(" AND t.status IN ({marks})"));
+    }
+    if let Some(frag) = in_clause("t.payee_id", &filter.payees, &mut args) {
+        sql.push_str(&format!(" AND {frag}"));
+    }
+    if let Some(frag) = in_clause("t.category_id", &filter.categories, &mut args) {
+        sql.push_str(&format!(" AND {frag}"));
+    }
+    if !filter.tags.is_empty() {
+        let marks = filter
+            .tags
+            .iter()
+            .map(|_| "?")
+            .collect::<Vec<_>>()
+            .join(",");
+        for t in &filter.tags {
+            args.push(t.to_string());
+        }
+        sql.push_str(&format!(
+            " AND EXISTS (SELECT 1 FROM tx_tags tt WHERE tt.tx_id=t.id AND tt.tag_id IN ({marks}))"
+        ));
+    }
+    if let Some(text) = filter.text.as_deref().filter(|t| !t.trim().is_empty()) {
+        let pat = format!("%{}%", like_escape(text.trim()));
+        args.push(pat.clone());
+        args.push(pat);
         sql.push_str(
-            " AND EXISTS (SELECT 1 FROM postings p WHERE p.entry_id=t.entry_id AND p.account_id=?)",
+            " AND (t.note LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM parties p WHERE p.id=t.payee_id AND p.name LIKE ? ESCAPE '\\'))",
         );
-        args.push(a.to_string());
-    }
-    if let Some(s) = filter.status {
-        sql.push_str(" AND t.status=?");
-        args.push(s.as_str().to_string());
-    }
-    if let Some(p) = filter.payee {
-        sql.push_str(" AND t.payee_id=?");
-        args.push(p.to_string());
     }
     if let Some(f) = filter.from_ts {
         sql.push_str(" AND t.value_ts>=?");
@@ -298,5 +366,124 @@ mod tests {
         // limit 0 / negative clamp to 1; huge clamps to 500 — no error on empty db
         assert!(transactions_page(&db, &TxFilter::default(), 0, -5).is_ok());
         assert!(transactions_page(&db, &TxFilter::default(), 99999, 0).is_ok());
+    }
+
+    /// M3-57 guard: the multi-dimension filter (accounts/statuses/payees/categories/
+    /// tags/text + time range) composes correctly in SQL.
+    #[test]
+    fn tx_filter_multi_dimensions_compose() {
+        let (_d, db) = temp_db();
+        db.with_conn(|c| {
+            c.execute(
+                "INSERT INTO accounts (id,name,type,currency,archived,created_at) VALUES ('00000000-0000-7000-8000-0000000000a1','Wallet','asset','RON',0,'2026-01-01')",
+                [],
+            )?;
+            c.execute(
+                "INSERT INTO journal_entries (id,tx_id,kind,value_ts,booked_ts,prev_hash,hash,created_at)
+                 VALUES ('00000000-0000-7000-8000-0000000000e1','00000000-0000-7000-8000-0000000000bb','entry','2026-10-05T10:00:00Z','2026-10-05T10:00:00Z','p','h','2026-10-05')",
+                [],
+            )?;
+            c.execute(
+                "INSERT INTO postings (id,entry_id,account_id,side,amount_minor,currency,prev_hash,hash)
+                 VALUES ('00000000-0000-7000-8000-0000000000b1','00000000-0000-7000-8000-0000000000e1','00000000-0000-7000-8000-0000000000a1','debit',14250,'RON','p','h')",
+                [],
+            )?;
+            c.execute(
+                "INSERT INTO parties (id,name,archived,created_at) VALUES ('00000000-0000-7000-8000-0000000000aa','MegaMart',0,'2026-01-01')",
+                [],
+            )?;
+            c.execute(
+                "INSERT INTO categories (id,name,parent_id,account_id,archived,created_at) VALUES ('00000000-0000-7000-8000-0000000000cc','Groceries',NULL,'00000000-0000-7000-8000-0000000000a1',0,'2026-01-01')",
+                [],
+            )?;
+            c.execute(
+                "INSERT INTO tags (id,name,archived,created_at) VALUES ('00000000-0000-7000-8000-0000000000dd','food',0,'2026-01-01')",
+                [],
+            )?;
+            c.execute(
+                "INSERT INTO transactions (id,kind,status,value_ts,entry_ts,payee_id,category_id,note,entry_id,replaces,created_at)
+                 VALUES ('00000000-0000-7000-8000-0000000000bb','expense','cleared','2026-10-05T10:00:00Z','2026-10-05T10:00:00Z','00000000-0000-7000-8000-0000000000aa','00000000-0000-7000-8000-0000000000cc','weekly shop','00000000-0000-7000-8000-0000000000e1',NULL,'2026-10-05')",
+                [],
+            )?;
+            c.execute("INSERT INTO tx_tags (tx_id,tag_id) VALUES ('00000000-0000-7000-8000-0000000000bb','00000000-0000-7000-8000-0000000000dd')", [])?;
+            Ok(())
+        })
+        .expect("seed");
+
+        let all = transactions_page(&db, &TxFilter::default(), 50, 0).expect("page");
+        assert_eq!(all.len(), 1);
+
+        // matching dimensions (ids read back from the seeded rows)
+        let payee = id_of(
+            &db,
+            "SELECT payee_id FROM transactions WHERE id='00000000-0000-7000-8000-0000000000bb'",
+        );
+        let cat = id_of(
+            &db,
+            "SELECT category_id FROM transactions WHERE id='00000000-0000-7000-8000-0000000000bb'",
+        );
+        let ok = transactions_page(
+            &db,
+            &TxFilter {
+                statuses: vec![TxStatus::Cleared],
+                payees: vec![payee],
+                categories: vec![cat],
+                tags: vec![id_tag(&db)],
+                text: Some("weekly".into()),
+                from_ts: Some("2026-10-01T00:00:00Z".parse().unwrap()),
+                to_ts: Some("2026-11-01T00:00:00Z".parse().unwrap()),
+                ..Default::default()
+            },
+            50,
+            0,
+        )
+        .expect("page");
+        assert_eq!(ok.len(), 1, "all dimensions match t1");
+
+        // one wrong dimension excludes the row
+        let miss = transactions_page(
+            &db,
+            &TxFilter {
+                statuses: vec![TxStatus::Voided],
+                ..Default::default()
+            },
+            50,
+            0,
+        )
+        .expect("page");
+        assert!(miss.is_empty());
+        let miss = transactions_page(
+            &db,
+            &TxFilter {
+                text: Some("no-such-text".into()),
+                ..Default::default()
+            },
+            50,
+            0,
+        )
+        .expect("page");
+        assert!(miss.is_empty());
+        let miss = transactions_page(
+            &db,
+            &TxFilter {
+                to_ts: Some("2026-10-01T00:00:00Z".parse().unwrap()),
+                ..Default::default()
+            },
+            50,
+            0,
+        )
+        .expect("page");
+        assert!(miss.is_empty(), "range end is exclusive");
+    }
+
+    fn id_of(db: &Db, sql: &str) -> EntityId {
+        let s = db
+            .with_conn(|c| Ok(c.query_row(sql, [], |r| r.get::<_, String>(0))?))
+            .expect("id query");
+        EntityId::from_str(&s).expect("id")
+    }
+
+    fn id_tag(db: &Db) -> EntityId {
+        id_of(db, "SELECT id FROM tags WHERE name='food'")
     }
 }

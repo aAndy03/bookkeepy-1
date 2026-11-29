@@ -6,6 +6,7 @@ move it under the version tag. The release workflow fails if a release section i
 ## [Unreleased]
 
 ### Added
+- M3-E spine + onboarding color fix: profile accent is now a real #rrggbb chosen from a new theme hue-500 swatch step (BK-PROFILE-0001 regression-guarded in the registry); TimelineState/FiltersState globals persisted in ui_state; ledger TxFilter multi-dimension (accounts/categories/tags/payees/statuses/text); shell scope bar bound to the spine; transactions screen reloads on scope/filter change
 - M3-D batch 2: first-run fix (NeedsOnboarding instead of BK-APP-0002 exit; onboarding finish creates profile+account+session and swaps shell), account form (M3-40), bulk status/void + edit wiring (M3-43/44/45/49/50), idempotent catalog quick-create (M3-51)
 - M3-D batch 1: app shell (sidebar nav + screens), accounts screen, transactions screen, quick-add form (algebra amount, validated, audited post), empty states, onboarding flow, keyboard map from shortcuts.toml; app-services gains queries/commands presenter api (RULE-UI-004 boundary, ledger types re-exported)
 - M3-C: app binary crate (M3-27..M3-36) — CLI args + inbox forwarding, single instance via profile lock, window state persist/restore + debounced writes, channel gate, panic hook wiring, boot plan + cold-start budget check, local-only sysctx, first-run flag; NotifyStack global now lazily installed (fixes gallery notify crash); deps governor allows app as top layer; design-review follow-ups recorded in roadmap (templates/board canvas excluded per owner)

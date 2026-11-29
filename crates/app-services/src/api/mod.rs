@@ -4,4 +4,5 @@
 pub mod app;
 pub mod commands;
 pub mod queries;
+pub mod ui_state;
 pub mod worker;

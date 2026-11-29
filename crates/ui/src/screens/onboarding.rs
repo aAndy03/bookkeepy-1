@@ -13,11 +13,13 @@ use gpui_kit::component::Sizable as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{AnyInputState, Input, InputState};
 use gpui_kit::{
-    App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _,
-    Subscription, Window, div, px,
+    App, AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Subscription, Window,
+    div, px,
 };
 
 use crate::i18n;
+use crate::language::token_hsla;
 
 /// One onboarding step.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,6 +28,8 @@ pub enum Step {
     Welcome,
     /// Create the first profile (name).
     Profile,
+    /// Pick the profile accent color (swatches from the theme hue palette).
+    Color,
     /// Create the first account (name, currency).
     Account,
     /// Add the first transaction (quick-add mini).
@@ -39,7 +43,8 @@ impl Step {
     pub fn next(self) -> Option<Step> {
         match self {
             Step::Welcome => Some(Step::Profile),
-            Step::Profile => Some(Step::Account),
+            Step::Profile => Some(Step::Color),
+            Step::Color => Some(Step::Account),
             Step::Account => Some(Step::FirstTx),
             Step::FirstTx => Some(Step::Done),
             Step::Done => None,
@@ -52,6 +57,9 @@ impl Step {
 pub struct OnboardingResult {
     /// Profile name.
     pub profile_name: String,
+    /// Profile accent color as `#rrggbb` (from the theme hue-500 swatch palette —
+    /// the registry validates the format, BK-PROFILE-0001).
+    pub profile_color: String,
     /// First account name.
     pub account_name: String,
     /// First account currency (ISO).
@@ -65,10 +73,21 @@ pub struct OnboardingFlow {
     pub step: Step,
     /// Profile name entered.
     pub profile_name: String,
+    /// Profile accent color (`#rrggbb`); preselected with the brand accent (first
+    /// hue-500 of the theme palette) so the step is always submittable.
+    pub profile_color: String,
     /// First account name.
     pub account_name: String,
     /// First account currency (ISO).
     pub account_currency: String,
+}
+
+/// The default profile accent: the first swatch of the theme hue palette (brand orange).
+fn default_profile_color() -> String {
+    bookkeepy_primary_data::theme::hue500_palette()
+        .first()
+        .map(|(_, hex)| (*hex).to_string())
+        .unwrap_or_default()
 }
 
 impl Default for OnboardingFlow {
@@ -76,6 +95,7 @@ impl Default for OnboardingFlow {
         Self {
             step: Step::Welcome,
             profile_name: String::new(),
+            profile_color: default_profile_color(),
             account_name: String::new(),
             account_currency: "RON".into(),
         }
@@ -100,7 +120,7 @@ impl OnboardingFlow {
     /// Is the current step submittable (non-empty required field)?
     pub fn can_advance(&self) -> bool {
         match self.step {
-            Step::Welcome | Step::FirstTx | Step::Done => true,
+            Step::Welcome | Step::Color | Step::FirstTx | Step::Done => true,
             Step::Profile => !self.profile_name.trim().is_empty(),
             Step::Account => {
                 !self.account_name.trim().is_empty() && self.account_currency.len() == 3
@@ -112,6 +132,11 @@ impl OnboardingFlow {
     pub fn result(&self) -> OnboardingResult {
         OnboardingResult {
             profile_name: self.profile_name.trim().to_string(),
+            profile_color: if self.profile_color.is_empty() {
+                default_profile_color()
+            } else {
+                self.profile_color.clone()
+            },
             account_name: self.account_name.trim().to_string(),
             account_currency: self.account_currency.clone(),
         }
@@ -178,6 +203,7 @@ impl Render for OnboardingScreen {
         let (title_key, sub_key) = match self.flow.step {
             Step::Welcome => ("onboarding.welcome", "onboarding.step.welcome.sub"),
             Step::Profile => ("onboarding.create_profile", "onboarding.step.profile.sub"),
+            Step::Color => ("onboarding.step.color.title", "onboarding.step.color.sub"),
             Step::Account => (
                 "onboarding.step.account.title",
                 "onboarding.step.account.sub",
@@ -207,6 +233,41 @@ impl Render for OnboardingScreen {
         match self.flow.step {
             Step::Profile => {
                 col = col.child(Input::new(&self.profile_input).w_full());
+            }
+            Step::Color => {
+                // Accent-color swatches: the theme hue-500 palette (SSOT in
+                // primary-data), each a round chip; the selected one gets a light ring.
+                let selected = self.flow.profile_color.clone();
+                let mut swatches = h_flex().gap_2().flex_wrap();
+                for (i, (_hue, hex)) in bookkeepy_primary_data::theme::hue500_palette()
+                    .iter()
+                    .enumerate()
+                {
+                    let hex = *hex;
+                    let is_sel = selected == hex;
+                    let fill = token_hsla(hex).unwrap_or_default();
+                    let ring = if is_sel {
+                        gpui_kit::white()
+                    } else {
+                        gpui_kit::Hsla::default() // transparent — no ring until selected
+                    };
+                    swatches = swatches.child(
+                        div()
+                            .id(("onb-swatch", i))
+                            .w(px(28.))
+                            .h(px(28.))
+                            .rounded_full()
+                            .bg(fill)
+                            .border_2()
+                            .border_color(ring)
+                            .cursor_pointer()
+                            .on_click(cx.listener(move |this: &mut Self, _ev, _window, cx| {
+                                this.flow.profile_color = hex.to_string();
+                                cx.notify();
+                            })),
+                    );
+                }
+                col = col.child(swatches);
             }
             Step::Account => {
                 col = col.child(Input::new(&self.account_input).w_full());
@@ -265,6 +326,19 @@ mod tests {
         assert!(!f.can_advance(), "profile name required");
         f.profile_name = "Personal".into();
         assert!(f.can_advance());
+        assert_eq!(f.advance(), Step::Color);
+        assert!(f.can_advance(), "color is preselected");
+        assert_eq!(
+            f.profile_color,
+            default_profile_color(),
+            "default = brand accent swatch"
+        );
+        let cyan = bookkeepy_primary_data::theme::hue500_palette()
+            .into_iter()
+            .find(|(h, _)| *h == "cyan")
+            .map(|(_, hex)| hex.to_string())
+            .expect("cyan swatch exists");
+        f.profile_color = cyan.clone();
         assert_eq!(f.advance(), Step::Account);
         assert!(!f.can_advance(), "account name required");
         f.account_name = "Wallet".into();
@@ -274,8 +348,18 @@ mod tests {
         assert_eq!(f.advance(), Step::Done, "done is terminal");
         let r = f.result();
         assert_eq!(r.profile_name, "Personal");
+        assert_eq!(r.profile_color, cyan);
         assert_eq!(r.account_name, "Wallet");
         assert_eq!(r.account_currency, "RON");
+    }
+
+    #[test]
+    fn empty_color_falls_back_to_brand_accent() {
+        let f = OnboardingFlow {
+            profile_color: String::new(),
+            ..OnboardingFlow::default()
+        };
+        assert_eq!(f.result().profile_color, default_profile_color());
     }
 
     #[test]

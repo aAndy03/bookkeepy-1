@@ -70,7 +70,9 @@ fn create_first_profile(
     result: &OnboardingResult,
 ) -> Result<(bookkeepy_core::EntityId, ServicesApp), crate::error::AppError> {
     let mut registry = Registry::load(data_dir)?;
-    let profile = registry.create_profile(data_dir, &result.profile_name, "accent")?;
+    // The onboarding color step supplies a real `#rrggbb` from the theme hue palette;
+    // the registry validates the format (BK-PROFILE-0001 rejects token names).
+    let profile = registry.create_profile(data_dir, &result.profile_name, &result.profile_color)?;
     let services = ServicesApp::open(data_dir, profile.id)?;
     bookkeepy_app_services::api::commands::create_account(
         services.db(),

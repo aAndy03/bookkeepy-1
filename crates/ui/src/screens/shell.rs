@@ -65,9 +65,10 @@ impl AppShell {
         window: &mut Window,
         cx: &mut Context<'_, Self>,
     ) -> Self {
+        crate::state::init(cx, services.clone()); // M3-55/M3-59: load persisted spine
         let accounts = cx.new(|_cx| AccountsScreen::new(services.clone())).into();
         let transactions = cx
-            .new(|_cx| TransactionsScreen::new(services.clone()))
+            .new(|cx| TransactionsScreen::new(services.clone(), cx))
             .into();
         let onboarding = cx.new(|cx| OnboardingScreen::new(window, cx)).into();
         Self {
@@ -104,9 +105,10 @@ impl AppShell {
 
     /// Enter the shell with an open session (called by the app after onboarding).
     pub fn enter_shell(&mut self, services: Rc<ServicesApp>, cx: &mut Context<'_, Self>) {
+        crate::state::init(cx, services.clone());
         self.accounts = Some(cx.new(|_cx| AccountsScreen::new(services.clone())).into());
         self.transactions = Some(
-            cx.new(|_cx| TransactionsScreen::new(services.clone()))
+            cx.new(|cx| TransactionsScreen::new(services.clone(), cx))
                 .into(),
         );
         self.services = Some(services);
@@ -151,9 +153,88 @@ impl Render for AppShell {
         };
         let _ = window;
 
-        v_flex()
+        // The timeline spine bar (M3-55/M3-56): segmented view, prev/next, range label,
+        // compare toggle, and the active-filters chip with its clear affordance (M3-59).
+        let mut shell = v_flex()
             .size_full()
-            .child(TitleBar::new().child(SharedString::from(i18n::tr(cx, self.nav.title_key()))))
+            .child(TitleBar::new().child(SharedString::from(i18n::tr(cx, self.nav.title_key()))));
+        if !onboarding_mode {
+            use crate::state::{self, FiltersState, TimelineState};
+            use crate::widgets::organisms::timeline::scope::range_label;
+            use crate::widgets::organisms::timeline::{CompareMode, TimelineView};
+            use gpui_kit::component::Sizable as _;
+            use gpui_kit::component::button::{Button, ButtonVariants as _};
+
+            let scope = cx.global::<TimelineState>().scope.clone();
+            let filters = cx.global::<FiltersState>().filters.clone();
+            let mut bar = h_flex()
+                .gap_2()
+                .items_center()
+                .px_4()
+                .h(px(36.))
+                .border_b_1()
+                .border_color(theme.border);
+            bar = bar
+                .child(
+                    Button::new("scope-prev")
+                        .label("‹")
+                        .ghost()
+                        .small()
+                        .on_click(move |_e, _w, cx| state::shift(cx, -1)),
+                )
+                .child(
+                    Button::new("scope-next")
+                        .label("›")
+                        .ghost()
+                        .small()
+                        .on_click(move |_e, _w, cx| state::shift(cx, 1)),
+                );
+            for view in TimelineView::ALL {
+                let active = view == scope.view;
+                let key = match view {
+                    TimelineView::Day => "scope.view.day",
+                    TimelineView::Week => "scope.view.week",
+                    TimelineView::Month => "scope.view.month",
+                    TimelineView::Trimester => "scope.view.trimester",
+                    TimelineView::Year => "scope.view.year",
+                };
+                let b = Button::new(format!("scope-view-{}", view.id()))
+                    .label(i18n::tr(cx, key))
+                    .small()
+                    .on_click(move |_e, _w, cx| state::set_view(cx, view));
+                bar = bar.child(if active { b } else { b.ghost() });
+            }
+            bar = bar.child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(theme.muted_foreground)
+                    .child(SharedString::from(range_label(&scope))),
+            );
+            bar = bar.child(
+                Button::new("scope-compare")
+                    .label(i18n::tr(cx, "scope.compare"))
+                    .ghost()
+                    .small()
+                    .on_click(move |_e, _w, cx| {
+                        state::toggle_compare(cx, CompareMode::PeriodVsPeriod)
+                    }),
+            );
+            if !filters.is_empty() {
+                bar = bar.child(
+                    Button::new("filters-clear")
+                        .label(format!(
+                            "{} · {}",
+                            i18n::tr(cx, "filters.active"),
+                            i18n::tr(cx, "filters.clear")
+                        ))
+                        .ghost()
+                        .small()
+                        .on_click(move |_e, _w, cx| state::clear_filters(cx)),
+                );
+            }
+            shell = shell.child(bar);
+        }
+        shell
             .child(
                 h_flex().flex_1().min_h_0().child(
                     div()

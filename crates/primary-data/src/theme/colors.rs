@@ -118,6 +118,22 @@ pub fn palette() -> &'static Palette {
     &colors_parsed().palette
 }
 
+/// Palette hue names in design-sheet order (NOT alphabetical — this is the SSOT for any
+/// code that enumerates hues, e.g. the profile-accent swatches in onboarding).
+pub const HUES: &[&str] = &[
+    "orange", "lime", "cyan", "pink", "violet", "green", "red", "amber", "sand", "steel",
+];
+
+/// The base (500) step of every palette hue, in [`HUES`] order: `(hue, "#rrggbb")`.
+/// This is the swatch palette for choosing a profile accent color — 1:1 with
+/// `data/theme/colors.toml` `[palette.hue.*]`, never hardcoded (RULE-UI-005).
+pub fn hue500_palette() -> Vec<(&'static str, &'static str)> {
+    let p = palette();
+    HUES.iter()
+        .filter_map(|h| p.get(&format!("{h}-500")).map(|hex| (*h, hex.as_str())))
+        .collect()
+}
+
 /// Semantic color roles of `mode` (dark is the design language's native theme).
 pub fn colors(mode: Mode) -> &'static ThemeColors {
     colors_parsed().themes.get(&mode).unwrap_or_else(|| {

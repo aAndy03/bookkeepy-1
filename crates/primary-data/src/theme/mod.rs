@@ -31,7 +31,7 @@ use serde::Deserialize;
 
 use crate::PrimaryDataError;
 
-pub use colors::{Palette, ThemeColors, colors, palette};
+pub use colors::{HUES, Palette, ThemeColors, colors, hue500_palette, palette};
 pub use elevation::{Elevation, FocusRing, Shadow, ShadowsPub, elevation};
 pub use icons::{Icons, icons};
 pub use layout::{Layout, layout};

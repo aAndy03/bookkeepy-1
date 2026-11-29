@@ -61,6 +61,14 @@ pub fn settings_set(db: &Db, key: &str, value: &str) -> Result<(), StorageError>
     })
 }
 
+/// Delete a `ui_state` key (the "clear" affordance for persisted session state).
+pub fn ui_clear(db: &Db, key: &str) -> Result<(), StorageError> {
+    db.with_conn(|c| {
+        c.execute("DELETE FROM ui_state WHERE key=?1", rusqlite::params![key])?;
+        Ok(())
+    })
+}
+
 /// Resolve a setting: user override if present, else the primary-data default.
 pub fn settings_resolve(db: &Db, key: &str, default: &str) -> Result<String, StorageError> {
     Ok(settings_get(db, key)?.unwrap_or_else(|| default.to_string()))

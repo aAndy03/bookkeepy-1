@@ -12,7 +12,8 @@ use bookkeepy_app_services::api::queries::{self, TxFilter, TxListRow};
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::{
-    Context, IntoElement, ParentElement as _, Render, SharedString, Styled as _, Window, div, px,
+    App, Context, IntoElement, ParentElement as _, Render, SharedString, Styled as _, Window, div,
+    px,
 };
 
 use super::empty::EmptyState;
@@ -28,7 +29,8 @@ pub const PAGE_SIZE: i64 = 50;
 pub struct TransactionsPresenter {
     /// Loaded page of rows.
     pub rows: Vec<TxListRow>,
-    /// Current filter (timeline binding lands in M3-E).
+    /// The filter the current page was loaded with (timeline scope + central filters,
+    /// M3-55/M3-57).
     pub filter: TxFilter,
     /// Current page offset.
     pub offset: i64,
@@ -37,9 +39,10 @@ pub struct TransactionsPresenter {
 }
 
 impl TransactionsPresenter {
-    /// Reload the current page from app services.
+    /// Reload the current page from app services under the current filter.
     pub fn reload(&mut self, services: &ServicesApp) -> Result<(), String> {
-        self.rows = queries::transactions_page(services.db(), &self.filter, PAGE_SIZE, self.offset)
+        let filter = self.filter.clone();
+        self.rows = queries::transactions_page(services.db(), &filter, PAGE_SIZE, self.offset)
             .map_err(|e| e.to_string())?;
         Ok(())
     }
@@ -133,6 +136,7 @@ pub struct TransactionsScreen {
     services: Rc<ServicesApp>,
     /// The pure presenter.
     pub presenter: TransactionsPresenter,
+    _subs: Vec<gpui_kit::Subscription>,
 }
 
 impl TransactionsScreen {
@@ -141,14 +145,40 @@ impl TransactionsScreen {
         &self.services
     }
 
-    /// New screen over the app services.
-    pub fn new(services: Rc<ServicesApp>) -> Self {
+    /// New screen over the app services; subscribes to the timeline-scope and filters
+    /// globals so the page reloads whenever the spine changes (M3-56).
+    pub fn new(services: Rc<ServicesApp>, cx: &mut Context<'_, Self>) -> Self {
         let mut presenter = TransactionsPresenter::default();
+        // Initial page under the persisted spine (scope lane + central filters).
+        {
+            let (from, to) = cx.global::<crate::state::TimelineState>().scope.range();
+            let filters = cx.global::<crate::state::FiltersState>().filters.clone();
+            presenter.filter = filters.to_tx_filter(Some(from), Some(to));
+        }
         let _ = presenter.reload(&services);
+        let sub_scope = cx.observe_global::<crate::state::TimelineState>(|this, cx| {
+            this.reload_from_globals(cx);
+            cx.notify();
+        });
+        let sub_filters = cx.observe_global::<crate::state::FiltersState>(|this, cx| {
+            this.reload_from_globals(cx);
+            cx.notify();
+        });
         Self {
             services,
             presenter,
+            _subs: vec![sub_scope, sub_filters],
         }
+    }
+
+    /// Rebuild the filter from the global timeline scope (lane range) + central filters
+    /// (M3-55/M3-57) and reload the page.
+    pub fn reload_from_globals(&mut self, cx: &mut App) {
+        let (from, to) = cx.global::<crate::state::TimelineState>().scope.range();
+        let filters = cx.global::<crate::state::FiltersState>().filters.clone();
+        self.presenter.filter = filters.to_tx_filter(Some(from), Some(to));
+        self.presenter.offset = 0;
+        let _ = self.presenter.reload(&self.services);
     }
 }
 

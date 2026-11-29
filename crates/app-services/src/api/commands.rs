@@ -260,7 +260,7 @@ mod tests {
         let page = crate::api::queries::transactions_page(
             &db,
             &crate::api::queries::TxFilter {
-                status: Some(TxStatus::Voided),
+                statuses: vec![TxStatus::Voided],
                 ..Default::default()
             },
             50,

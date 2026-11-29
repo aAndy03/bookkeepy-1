@@ -25,6 +25,15 @@ fn theme_validates() {
         super::palette().get("orange-500").map(|s| s.as_str()),
         Some("#f5823a")
     );
+    let swatches = super::hue500_palette();
+    assert_eq!(swatches.len(), super::HUES.len());
+    assert_eq!(swatches.first().map(|(h, _)| *h), Some("orange"));
+    assert_eq!(swatches[0].1, "#f5823a", "brand accent is the first swatch");
+    assert!(
+        swatches
+            .iter()
+            .all(|(_, hex)| hex.starts_with('#') && hex.len() == 7)
+    );
     let s = super::spacing();
     assert_eq!(s.grid, 2);
     assert_eq!(s.scale.get("space-8"), Some(&32));
