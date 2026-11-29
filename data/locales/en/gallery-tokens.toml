@@ -1,0 +1,9 @@
+# Bookkeepy 1 — locale catalog: en · part gallery-tokens (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.tokens.colors.caption" = "Colors — semantic + group palette (data/theme/colors.toml)"
+"gallery.tokens.radii.caption" = "Radii (data/theme/radii.toml)"
+"gallery.tokens.spacing.caption" = "Spacing — 4px grid (data/theme/spacing.toml)"
+"gallery.tokens.typography.caption" = "Typography — named styles (data/theme/typography.toml)"
+"gallery.tokens.elevation.caption" = "Elevation — z-index (data/theme/elevation.toml)"
+"gallery.tokens.type_sample" = "The quick brown fox 0123456789"

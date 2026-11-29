@@ -1,0 +1,9 @@
+# Bookkeepy 1 — locale catalog: ro · part gallery-tokens (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.tokens.colors.caption" = "Culori — semantică + paleta de grup (data/theme/colors.toml)"
+"gallery.tokens.radii.caption" = "Raze (data/theme/radii.toml)"
+"gallery.tokens.spacing.caption" = "Spațiere — grilă de 4px (data/theme/spacing.toml)"
+"gallery.tokens.typography.caption" = "Tipografie — stiluri numite (data/theme/typography.toml)"
+"gallery.tokens.elevation.caption" = "Elevație — z-index (data/theme/elevation.toml)"
+"gallery.tokens.type_sample" = "Vulpea rapidă maro 0123456789"

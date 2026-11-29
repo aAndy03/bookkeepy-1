@@ -122,7 +122,10 @@ impl Registry {
                     p.id, p.path
                 )));
             }
-            if !p.color.starts_with('#') || p.color.len() != 7 {
+            if !p.color.starts_with('#')
+                || p.color.len() != 7
+                || !p.color[1..].bytes().all(|b| b.is_ascii_hexdigit())
+            {
                 return Err(ProfileError::Invalid(format!(
                     "profile {} color must be #rrggbb, got {}",
                     p.id, p.color
@@ -265,5 +268,38 @@ mod tests {
         reg.profiles.pop();
         reg.profiles[0].path = "../escape".into();
         assert!(reg.validate(tmp.path()).is_err());
+    }
+
+    #[test]
+    fn rejects_token_names_and_malformed_colors() {
+        let tmp = tempfile::tempdir().unwrap();
+        // Regression guard for BK-PROFILE-0001: the UI once passed the token NAME
+        // ("accent") instead of a hex value — it must be rejected, not stored.
+        for bad in ["accent", "#12345", "#1234567", "#gggggg", ""] {
+            let reg = Registry {
+                active: None,
+                profiles: vec![ProfileMeta {
+                    id: EntityId::new(),
+                    name: "X".into(),
+                    color: bad.into(),
+                    path: "profiles/one".into(),
+                    created_at: now(),
+                    last_opened_at: now(),
+                }],
+            };
+            assert!(reg.validate(tmp.path()).is_err(), "color {bad:?} must fail");
+        }
+        let reg = Registry {
+            active: None,
+            profiles: vec![ProfileMeta {
+                id: EntityId::new(),
+                name: "X".into(),
+                color: "#F5823A".into(),
+                path: "profiles/one".into(),
+                created_at: now(),
+                last_opened_at: now(),
+            }],
+        };
+        assert!(reg.validate(tmp.path()).is_ok());
     }
 }

@@ -1,0 +1,6 @@
+# Bookkeepy 1 — locale catalog: en · part gallery-common (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.common.save" = "Save"
+"gallery.common.cancel" = "Cancel"
+"gallery.common.delete" = "Delete"

@@ -31,6 +31,11 @@ and link here.
 [adr/](adr/) — numbered, immutable once accepted; supersede, never edit (except status).
 Start at [adr/ADR-0001-monorepo-cargo-workspace.md](adr/ADR-0001-monorepo-cargo-workspace.md).
 
+## Runbooks
+
+- [runbooks/gpui-kit-upgrade.md](runbooks/gpui-kit-upgrade.md) — bump gpui-kit → inventory
+  diff → gallery green → `govern ui` green → full gate (M3-11).
+
 ## Primary data
 
 [../data/](../data/) — imported by engines/APIs/pipelines, never hardcoded

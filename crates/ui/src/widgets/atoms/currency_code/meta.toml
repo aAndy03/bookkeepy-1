@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Widget metadata — RULE-UI-008 (schema v1, frozen M3-17).
+
+[widget]
+id = "currency-code"
+version = 1
+layer = "atoms"
+source = "source.rs"
+traits = []
+
+[[changelog]]
+version = 1
+summary_en = "Seed atom (M3-18): ISO 4217 code badge validated against data/currencies.toml (unknown codes degrade to a muted ???), token-driven typography."
+summary_ro = "Atom inițial (M3-18): insignă cu cod ISO 4217 validată contra data/currencies.toml (codurile necunoscute devin ??? atenuat), tipografie din tokeni."

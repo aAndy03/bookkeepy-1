@@ -160,6 +160,47 @@ retry loop; after `max_attempts` it lands in `failed` for manual retry.
   of components only** — the gallery is a harness/viewer over the same `ui` widgets crate,
   never a second copy. The gallery showcases **all** gpui-kit styled components by default,
   arranged by atomic layers, with our variants/edge cases alongside.
+- **Design-language application (RULE-UI-005/007):** the visual language is applied to the
+  **stock gpui-kit component APIs, never to forked copies** — in two layers. (1) The theme
+  bridge (`crates/ui/src/theme.rs`) maps every `ThemeConfig` seat to its design token
+  (surfaces, popover panels, input canvas wells, flat controls — `shadow = false`, and the
+  ATOMS · 01 button set: **primary inverts** — light fill/dark ink, brightest on press;
+  secondary = a step lighter than its surface, no border; ghost/links = quiet muted text
+  that rises on interaction, never the brand accent; warning/success/info are status hues,
+  not buttons; danger is calm at rest); the components' defaults *are* the design
+  language, so no call site styles basics. The brand accent is reserved for focus,
+  selection highlights and indicators. (2) `crates/ui/src/language.rs` carries what the
+  config cannot reach: the control-size scale (20/24/32/40, radii `mini`/`item`/`control`/
+  `control_lg`) applied through `Sizable`/`rounded`, and the danger pressed fill (solid
+  red, white glyph) via the public `Styled` instance refinements. New properties land in
+  the bridge first and the language builders only where the bridge cannot reach.
+  The **toolkit** (`crates/ui/src/language.rs`) is organized as preset modules per family —
+  `shell::sidebar` (284px from `data/theme/layout.toml`), `surface::card` (spec-panel
+  fill/border/overlay-radius), `controls::{ControlSize, button_size, color_picker_size}`
+  (the 20/24/32/40 scale), `actions::solid_danger` (the pressed-danger fill) — so any NEW
+  component gets the exact design look by composing themed defaults + one preset call,
+  never by restating values. **Icons**: `crates/ui/src/assets.rs` (`BookkeepyAssets`)
+  serves the design's Phosphor-duotone glyphs (references/phosphor, MIT) at gpui-kit's
+  lucide icon paths and falls back to the lucide set for unmapped names — one
+  `.with_assets(BookkeepyAssets)` at the app entry, no per-icon call-site changes.
+- **Shipped at M3 — the gallery + `ui` crate scaffold:** `crates/ui` (`bookkeepy-ui`:
+  the theme bridge from `data/theme` into gpui-kit, the capability registry
+  `src/capabilities.rs`, the widget layers `src/widgets/{atoms,molecules,organisms}/`)
+  and the `gallery/` workspace binary; the gallery's own section registry lives in
+  `gallery/src/sections/mod.rs` (`govern ui` reads it), and the gpui-kit component
+  inventory lives at `docs/registry/gpui-kit-components.toml` — every published
+  gpui-kit component is either demoed in a named section or a documented exception.
+  `cargo xtask govern ui` enforces: inventory↔sections, placeholders on every owned
+  text-input construction, inline i18n key existence + en/ro parity for gallery/ui
+  code, and widget `meta.toml` schema (id/version/traits registered/variants and
+  edge files present/changelog covering the current version).
+- **Widget `meta.toml` schema (RULE-UI-008):** `[widget]` (id = folder name, version,
+  layer = its folder, source.rs, traits ⊆ the capability registry), `[[variant]]`
+  (id, trait, `variant_*.rs` extending the source — never a copy), `[[edge_case]]`
+  (id, `edge_case_*.rs`), `[[changelog]]` (version + `summary_en`/`summary_ro`),
+  covering exactly up to `[widget].version`. Seed widget: the `amount` atom
+  (`crates/ui/src/widgets/atoms/amount/` — Money display per the `amount`
+  typography token, `signed` variant pairing debits/credits, muted zero edge case).
 - **Gallery versioning (RULE-UI-008):** every widget folder carries a `meta.toml`
   (component id, **version**, capability traits, variants, edge cases, changelog). The
   gallery renders the version history; any change to a component/variant/trait bumps its
@@ -205,6 +246,50 @@ retry loop; after `max_attempts` it lands in `failed` for manual retry.
 - `ui` depends only on `app-services::api` + `contracts` (RULE-UI-004); presenters are the
   SSOT for view models; session state per RULE-STATE-001 (persisted in `ui_state`, intuitively
   clearable, never touching posted data).
+- **Widget endpoints (RULE-UI-011, added M3-A):** every widget exposes its full surface as
+  **builder endpoints on the source struct** — e.g. `Amount::new(money).signed()`,
+  `Amount::zero(currency)`. A variant/edge case lives in its own file and only *toggles a
+  registered capability trait through such an endpoint*; callers never construct variant
+  structs directly and never reach into private fields. Same rule on the backend:
+  engines expose one `api/` function per operation (RULE-SSOT-001), so traits/behaviors are
+  applied at well-defined endpoints on both sides of the stack — that is what makes the app
+  easy to grow without drift.
+- **Traits manager (RULE-UI-012, ADR-0029, added M3-A):** capability traits never touch code
+  directly. A widget holds a `traits::TraitSet` (bit set over `capabilities::REGISTERED`)
+  and exposes `traits_mut()` as the ONLY mutation endpoint; variant files toggle through it
+  (`self.traits_mut().enable(traits::ids::SIGNED)`). The typed ids in `traits::ids` are
+  compile-time asserted against the registry; `govern ui` checks the reverse direction,
+  that every registered trait is consumed by a widget meta or RESERVED with a reason, and
+  that no direct setter exists in a widget folder. So an endpoint update and its trait
+  declaration can never silently diverge. Backend analog: one `api/` function per operation
+  per engine — traits/behaviors attach at those endpoints only.
+- **Trait variants (RULE-UI-012 addendum):** traits can have variants too, under the same
+  SSOT — `capabilities::REGISTERED_VARIANTS` declares them (each bound to one registered
+  trait; first entry = default), typed consts live in `traits::ids` (compile-time asserted),
+  and selection goes only through `TraitSet::set_variant` (coded error BK-UI-TRAIT-003).
+  `govern ui` enforces registry↔const parity. Example: `timeline` has day/week/month/
+  trimester/year variants (F19 scopes).
+- **Widget meta schema v1 — frozen (RULE-UI-008, M3-17):** every widget `meta.toml` has
+  exactly `[widget]` (`id` kebab-case = folder name with `_`→`-`, `version` int ≥ 1,
+  `layer` = its folder, `source` = `source.rs`, `traits` ⊆ `capabilities::REGISTERED`),
+  optional `[[variant]]` (`id`, `trait` registered, `file` = sibling `variant_*.rs`) and
+  `[[edge_case]]` (`id`, `file` = sibling `edge_case_*.rs`), and a non-empty
+  `[[changelog]]` whose versions cover exactly `1..=widget.version` with `summary_en` +
+  `summary_ro`. **Version bump rule:** any change to a widget's public surface or look
+  bumps `version` and appends a `[[changelog]]` entry (en+ro); breaking changes that
+  alter behavior of existing call sites are noted in the summary. `govern ui` check 4
+  enforces the schema; the gallery renders the changelog as version history.
+- **Capability registry review (M3-16):** every registered trait has a `doc` and is
+  either consumed by ≥1 widget `meta.toml` (signed→amount, algebra→text-input,
+  selectable→table) or listed in `traits::ids::RESERVED` with a reason
+  (timeline/compare/menu — bound when the F19/F21 screens land). `govern ui` check 5
+  fails on drift.
+- **Visual check is a principle, not an artifact (RULE-UI-013, added M3-A):** when rendered
+  output (screenshot/png/svg of a gallery section or app screen) is available, inspect it
+  with vision and tweak the design through the sanctioned styling language only — the theme
+  bridge over `data/theme` tokens + the `language/` preset modules (M3-02), never ad-hoc
+  per-call-site styling. Audit screenshots are NOT stored in the repo (references/ is
+  design-source input, never a build input — RULE-REF-001).
 
 ## 4.10 Audit vs app history vs undo (RULE-AUD-001, RULE-UNDO-001) + never-block (RULE-UX-001, ADR-0014)
 

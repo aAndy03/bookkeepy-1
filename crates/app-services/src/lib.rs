@@ -14,3 +14,6 @@
 pub mod api;
 
 pub use api::app::{App, AppError};
+pub use api::{commands, queries};
+// Boundary types the UI layer needs (re-exported so ui never depends on ledger directly).
+pub use bookkeepy_ledger::{AccountType, NewTransaction, TxKind, TxStatus};

@@ -1,0 +1,9 @@
+# Bookkeepy 1 — locale catalog: Română (ro).
+# SSOT for user-facing strings (RULE-ERR-002/003, item 8 M0.5). Must keep exact key parity
+# with en.toml — enforced by `xtask govern errors`. Add new keys in en.toml FIRST.
+
+[meta]
+locale = "ro"
+name = "Română"
+# --- Galeria (M3, ADR-0017): suprafața binarului gallery + crate-ul ui. `govern ui`
+# --- impune ca fiecare cheie folosită în codul gallery/ui să existe aici și în orice altă limbă.

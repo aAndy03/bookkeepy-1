@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Widget metadata — RULE-UI-008 (schema v1, frozen M3-17).
+
+[widget]
+id = "notify"
+version = 1
+layer = "organisms"
+source = "source.rs"
+traits = []
+
+[[changelog]]
+version = 1
+summary_en = "Seed organism (M3-23): renders the toast-routed items of the global NotifyStack — the shared `notify` helper routes by severity (RULE-ERR-005: warning→toast, error→dialog, fatal→dialog+copy diagnostic); routing engine unit-tested."
+summary_ro = "Organism inițial (M3-23): randează elementele rutate spre toast din NotifyStack-ul global — helperul comun `notify` rutează după severitate (RULE-ERR-005: warning→toast, error→dialog, fatal→dialog+copiere diagnostic); motorul de rutare e testat."

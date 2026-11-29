@@ -91,7 +91,7 @@ id = "xtask"
 path = "xtask"
 kind = "tool"
 status = "active"
-summary = "Governors (data, errors, events, adr, docs, deps, net, lints, perf, ui, meta, seams — RULE-GOV-001/RULE-SEAM-001), new-crate/new-adr scaffolders, hooks, doctor, check, licenses. Dev tool (allow unwrap/expect)."
+summary = "Governors (data, errors, events, adr, docs, deps, net, lints, perf, ui, meta, seams — RULE-GOV-001/RULE-SEAM-001), new-crate/new-adr scaffolders, hooks, doctor, check, licenses. `govern ui` runs 6 checks incl. traits-manager drift (RULE-UI-012: registry↔ids parity, RESERVED, no direct setters, variants via traits_mut) and widget REGISTRY↔gallery coverage (M3-05/07). Dev tool (allow unwrap/expect)."
 adr = []
 
 # Planned engines are registered when their crate is scaffolded (storage M1, ledger M2, …).
@@ -133,5 +133,29 @@ id = "app-services"
 path = "crates/app-services"
 kind = "crate"
 status = "active"
-summary = "M3 backend composition root: App::open = session::open_session_with (injected boot checks: ledger.chains, schedules) + schedules::materialize_due boot driver + background job worker (claim → kind dispatch → complete/fail with backoff; unknown kinds fail fast); api/ is the only surface the ui crate may use; tests/app_flow.rs guards the flow"
+summary = "M3 backend composition root: App::open = session::open_session_with (injected boot checks: ledger.chains, schedules) + schedules::materialize_due boot driver + background job worker (claim → kind dispatch → complete/fail with backoff; unknown kinds fail fast); api/ is the only surface the ui crate may use; tests/app_flow.rs guards the flow + M3-D presenter api: queries.rs (read models: accounts_with_balances, transactions_page, catalog_snapshot) + commands.rs (audited create/post/void/replace/set_status/create catalog); re-exports ledger boundary types for ui."
 adr = ["ADR-0025"]
+
+[[item]]
+id = "ui"
+path = "crates/ui"
+kind = "crate"
+status = "active"
+summary = "The ONE component set (M3, ADR-0017): theme bridge data/theme→gpui-kit ThemeConfig (dark native + light mirror), design-language layer in ui/src/language/ (20 family modules, groups/organisms sub-split — M3-02), vendored Phosphor icons at ui/assets/icons/phosphor (M3-01, RULE-REF-001), capability-trait registry + TRAITS MANAGER (capabilities::REGISTERED SSOT; traits/ TraitSet + typed ids compile-time bound to the registry, variants toggle only via traits_mut() — RULE-UI-011/012, ADR-0029), widget layers widgets/{atoms,molecules,organisms} with REGISTRY SSOT (M3-05; 8 widgets: amount, date, currency-code, text-input+algebra, context-menu+menu (M3-22), table+selectable, timeline+compare (M3-21), notify (M3-23)); surfaces/ = toast/dialog/sheet + shared notify helper with severity routing (M3-23, RULE-ERR-005); undo.rs = non-audited undo/redo stack (M3-24, RULE-UNDO-001); i18n.rs = active-locale tr/tr_with runtime (M3-25); testkit.rs = UI test harness docs (M3-26); screens/ = M3-D app screens (shell nav, accounts, transactions, quick-add form, empty state, onboarding) with pure presenters over app-services queries/commands (RULE-UI-004). Public surface = api/ (RULE-SSOT-001, RULE-UI-004)."
+adr = ["ADR-0017", "ADR-0007", "ADR-0029"]
+
+[[item]]
+id = "app"
+path = "crates/app"
+kind = "crate"
+status = "active"
+summary = "The bookkeepy binary (M3-C, M3-27..M3-36): thin main over window-less testable modules — cli (M3-36), single_instance (M3-28, ADR-0016 inbox forwarding), window_state (M3-29/30 ui_state persist + debounced), channel (M3-31 RULE-CHANNEL-001), boot (M3-33 INV-LOAD-001 budget check), sysctx (M3-34 local-only context), firstrun (M3-35), shell (M3-27 DI root) + shell_view hosting ui::screens::AppShell + shortcuts.rs (M3-54 keyboard map from data/shortcuts.toml)."
+adr = ["ADR-0016", "ADR-0021"]
+
+[[item]]
+id = "gallery"
+path = "gallery"
+kind = "crate"
+status = "active"
+summary = "Component gallery binary (M3, RULE-UI-006/008): ALL published gpui-kit styled components demoed across 18 atomic-arranged sections (+ ours: Bookkeepy widgets rendered live from ui widgets::REGISTRY with meta.toml version-history panel (M3-05/10) and a variant playground toggling every registered trait live through the traits manager (M3-09); sidebar search/filter over sections matching id + en/ro titles (M3-06); a11y checklist in gallery/README (M3-12)); EN/RO locales + dark/light theme from the same tokens; shortcuts bound from data/shortcuts.toml; gallery-first workflow — a harness over bookkeepy-ui, never a second copy."
+adr = ["ADR-0017", "ADR-0007"]

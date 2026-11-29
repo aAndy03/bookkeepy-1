@@ -1,0 +1,337 @@
+# Bookkeepy 1 — currencies part h-n (M3-14 RULE-DATA-005 split; regenerate only from the official ISO source).
+
+[[currency]]
+code = "INR"
+name = "Indian Rupee"
+numeric = "356"
+minor_units = 2
+countries = ["BHUTAN", "INDIA"]
+
+[[currency]]
+code = "NOK"
+name = "Norwegian Krone"
+numeric = "578"
+minor_units = 2
+countries = ["BOUVET ISLAND", "NORWAY", "SVALBARD AND JAN MAYEN"]
+
+[[currency]]
+code = "KHR"
+name = "Riel"
+numeric = "116"
+minor_units = 2
+countries = ["CAMBODIA"]
+
+[[currency]]
+code = "KYD"
+name = "Cayman Islands Dollar"
+numeric = "136"
+minor_units = 2
+countries = ["CAYMAN ISLANDS (THE)"]
+
+[[currency]]
+code = "KMF"
+name = "Comorian Franc "
+numeric = "174"
+minor_units = 0
+countries = ["COMOROS (THE)"]
+
+[[currency]]
+code = "NZD"
+name = "New Zealand Dollar"
+numeric = "554"
+minor_units = 2
+countries = ["COOK ISLANDS (THE)", "NEW ZEALAND", "NIUE", "PITCAIRN", "TOKELAU"]
+
+[[currency]]
+code = "HTG"
+name = "Gourde"
+numeric = "332"
+minor_units = 2
+countries = ["HAITI"]
+
+[[currency]]
+code = "HNL"
+name = "Lempira"
+numeric = "340"
+minor_units = 2
+countries = ["HONDURAS"]
+
+[[currency]]
+code = "HKD"
+name = "Hong Kong Dollar"
+numeric = "344"
+minor_units = 2
+countries = ["HONG KONG"]
+
+[[currency]]
+code = "HUF"
+name = "Forint"
+numeric = "348"
+minor_units = 2
+countries = ["HUNGARY"]
+
+[[currency]]
+code = "ISK"
+name = "Iceland Krona"
+numeric = "352"
+minor_units = 0
+countries = ["ICELAND"]
+
+[[currency]]
+code = "IDR"
+name = "Rupiah"
+numeric = "360"
+minor_units = 2
+countries = ["INDONESIA"]
+
+[[currency]]
+code = "IRR"
+name = "Iranian Rial"
+numeric = "364"
+minor_units = 2
+countries = ["IRAN (ISLAMIC REPUBLIC OF)"]
+
+[[currency]]
+code = "IQD"
+name = "Iraqi Dinar"
+numeric = "368"
+minor_units = 3
+countries = ["IRAQ"]
+
+[[currency]]
+code = "ILS"
+name = "New Israeli Sheqel"
+numeric = "376"
+minor_units = 2
+countries = ["ISRAEL"]
+
+[[currency]]
+code = "JMD"
+name = "Jamaican Dollar"
+numeric = "388"
+minor_units = 2
+countries = ["JAMAICA"]
+
+[[currency]]
+code = "JPY"
+name = "Yen"
+numeric = "392"
+minor_units = 0
+countries = ["JAPAN"]
+
+[[currency]]
+code = "JOD"
+name = "Jordanian Dinar"
+numeric = "400"
+minor_units = 3
+countries = ["JORDAN"]
+
+[[currency]]
+code = "KZT"
+name = "Tenge"
+numeric = "398"
+minor_units = 2
+countries = ["KAZAKHSTAN"]
+
+[[currency]]
+code = "KES"
+name = "Kenyan Shilling"
+numeric = "404"
+minor_units = 2
+countries = ["KENYA"]
+
+[[currency]]
+code = "KPW"
+name = "North Korean Won"
+numeric = "408"
+minor_units = 2
+countries = ["KOREA (THE DEMOCRATIC PEOPLE’S REPUBLIC OF)"]
+
+[[currency]]
+code = "KRW"
+name = "Won"
+numeric = "410"
+minor_units = 0
+countries = ["KOREA (THE REPUBLIC OF)"]
+
+[[currency]]
+code = "KWD"
+name = "Kuwaiti Dinar"
+numeric = "414"
+minor_units = 3
+countries = ["KUWAIT"]
+
+[[currency]]
+code = "KGS"
+name = "Som"
+numeric = "417"
+minor_units = 2
+countries = ["KYRGYZSTAN"]
+
+[[currency]]
+code = "LAK"
+name = "Lao Kip"
+numeric = "418"
+minor_units = 2
+countries = ["LAO PEOPLE’S DEMOCRATIC REPUBLIC (THE)"]
+
+[[currency]]
+code = "LBP"
+name = "Lebanese Pound"
+numeric = "422"
+minor_units = 2
+countries = ["LEBANON"]
+
+[[currency]]
+code = "LSL"
+name = "Loti"
+numeric = "426"
+minor_units = 2
+countries = ["LESOTHO"]
+
+[[currency]]
+code = "LRD"
+name = "Liberian Dollar"
+numeric = "430"
+minor_units = 2
+countries = ["LIBERIA"]
+
+[[currency]]
+code = "LYD"
+name = "Libyan Dinar"
+numeric = "434"
+minor_units = 3
+countries = ["LIBYA"]
+
+[[currency]]
+code = "MOP"
+name = "Pataca"
+numeric = "446"
+minor_units = 2
+countries = ["MACAO"]
+
+[[currency]]
+code = "MKD"
+name = "Denar"
+numeric = "807"
+minor_units = 2
+countries = ["NORTH MACEDONIA"]
+
+[[currency]]
+code = "MGA"
+name = "Malagasy Ariary"
+numeric = "969"
+minor_units = 2
+countries = ["MADAGASCAR"]
+
+[[currency]]
+code = "MWK"
+name = "Malawi Kwacha"
+numeric = "454"
+minor_units = 2
+countries = ["MALAWI"]
+
+[[currency]]
+code = "MYR"
+name = "Malaysian Ringgit"
+numeric = "458"
+minor_units = 2
+countries = ["MALAYSIA"]
+
+[[currency]]
+code = "MVR"
+name = "Rufiyaa"
+numeric = "462"
+minor_units = 2
+countries = ["MALDIVES"]
+
+[[currency]]
+code = "MRU"
+name = "Ouguiya"
+numeric = "929"
+minor_units = 2
+countries = ["MAURITANIA"]
+
+[[currency]]
+code = "MUR"
+name = "Mauritius Rupee"
+numeric = "480"
+minor_units = 2
+countries = ["MAURITIUS"]
+
+[[currency]]
+code = "MXN"
+name = "Mexican Peso"
+numeric = "484"
+minor_units = 2
+countries = ["MEXICO"]
+
+[[currency]]
+code = "MDL"
+name = "Moldovan Leu"
+numeric = "498"
+minor_units = 2
+countries = ["MOLDOVA (THE REPUBLIC OF)"]
+
+[[currency]]
+code = "MNT"
+name = "Tugrik"
+numeric = "496"
+minor_units = 2
+countries = ["MONGOLIA"]
+
+[[currency]]
+code = "MAD"
+name = "Moroccan Dirham"
+numeric = "504"
+minor_units = 2
+countries = ["MOROCCO", "WESTERN SAHARA"]
+
+[[currency]]
+code = "MZN"
+name = "Mozambique Metical"
+numeric = "943"
+minor_units = 2
+countries = ["MOZAMBIQUE"]
+
+[[currency]]
+code = "MMK"
+name = "Kyat"
+numeric = "104"
+minor_units = 2
+countries = ["MYANMAR"]
+
+[[currency]]
+code = "NAD"
+name = "Namibia Dollar"
+numeric = "516"
+minor_units = 2
+countries = ["NAMIBIA"]
+
+[[currency]]
+code = "NPR"
+name = "Nepalese Rupee"
+numeric = "524"
+minor_units = 2
+countries = ["NEPAL"]
+
+[[currency]]
+code = "NIO"
+name = "Cordoba Oro"
+numeric = "558"
+minor_units = 2
+countries = ["NICARAGUA"]
+
+[[currency]]
+code = "NGN"
+name = "Naira"
+numeric = "566"
+minor_units = 2
+countries = ["NIGERIA"]
+
+[[currency]]
+code = "LKR"
+name = "Sri Lanka Rupee"
+numeric = "144"
+minor_units = 2
+countries = ["SRI LANKA"]

@@ -1,0 +1,9 @@
+# Bookkeepy 1 — locale catalog: en · part gallery-system (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.system.theme.caption" = "Theme — dark is native; switch live from the title bar"
+"gallery.system.theme.dark" = "Dark (native)"
+"gallery.system.theme.light" = "Light"
+"gallery.system.motion.caption" = "Motion — quiet loading ring on the raised surface"
+"gallery.system.selection.caption" = "Text selection — selectable copy block"
+"gallery.system.selection.text" = "Selectable sample text — the quick brown fox jumps over the lazy dog."

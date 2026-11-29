@@ -1,0 +1,197 @@
+# Bookkeepy 1 — currencies part o-s (M3-14 RULE-DATA-005 split; regenerate only from the official ISO source).
+
+[[currency]]
+code = "SVC"
+name = "El Salvador Colon"
+numeric = "222"
+minor_units = 2
+countries = ["EL SALVADOR"]
+
+[[currency]]
+code = "SZL"
+name = "Lilangeni"
+numeric = "748"
+minor_units = 2
+countries = ["ESWATINI"]
+
+[[currency]]
+code = "OMR"
+name = "Rial Omani"
+numeric = "512"
+minor_units = 3
+countries = ["OMAN"]
+
+[[currency]]
+code = "PKR"
+name = "Pakistan Rupee"
+numeric = "586"
+minor_units = 2
+countries = ["PAKISTAN"]
+
+[[currency]]
+code = "PAB"
+name = "Balboa"
+numeric = "590"
+minor_units = 2
+countries = ["PANAMA"]
+
+[[currency]]
+code = "PGK"
+name = "Kina"
+numeric = "598"
+minor_units = 2
+countries = ["PAPUA NEW GUINEA"]
+
+[[currency]]
+code = "PYG"
+name = "Guarani"
+numeric = "600"
+minor_units = 0
+countries = ["PARAGUAY"]
+
+[[currency]]
+code = "PEN"
+name = "Sol"
+numeric = "604"
+minor_units = 2
+countries = ["PERU"]
+
+[[currency]]
+code = "PHP"
+name = "Philippine Peso"
+numeric = "608"
+minor_units = 2
+countries = ["PHILIPPINES (THE)"]
+
+[[currency]]
+code = "PLN"
+name = "Zloty"
+numeric = "985"
+minor_units = 2
+countries = ["POLAND"]
+
+[[currency]]
+code = "QAR"
+name = "Qatari Rial"
+numeric = "634"
+minor_units = 2
+countries = ["QATAR"]
+
+[[currency]]
+code = "RON"
+name = "Romanian Leu"
+numeric = "946"
+minor_units = 2
+countries = ["ROMANIA"]
+
+[[currency]]
+code = "RUB"
+name = "Russian Ruble"
+numeric = "643"
+minor_units = 2
+countries = ["RUSSIAN FEDERATION (THE)"]
+
+[[currency]]
+code = "RWF"
+name = "Rwanda Franc"
+numeric = "646"
+minor_units = 0
+countries = ["RWANDA"]
+
+[[currency]]
+code = "SHP"
+name = "Saint Helena Pound"
+numeric = "654"
+minor_units = 2
+countries = ["SAINT HELENA", "ASCENSION AND TRISTAN DA CUNHA"]
+
+[[currency]]
+code = "STN"
+name = "Dobra"
+numeric = "930"
+minor_units = 2
+countries = ["SAO TOME AND PRINCIPE"]
+
+[[currency]]
+code = "SAR"
+name = "Saudi Riyal"
+numeric = "682"
+minor_units = 2
+countries = ["SAUDI ARABIA"]
+
+[[currency]]
+code = "RSD"
+name = "Serbian Dinar"
+numeric = "941"
+minor_units = 2
+countries = ["SERBIA"]
+
+[[currency]]
+code = "SCR"
+name = "Seychelles Rupee"
+numeric = "690"
+minor_units = 2
+countries = ["SEYCHELLES"]
+
+[[currency]]
+code = "SLE"
+name = "Leone"
+numeric = "925"
+minor_units = 2
+countries = ["SIERRA LEONE"]
+
+[[currency]]
+code = "SGD"
+name = "Singapore Dollar"
+numeric = "702"
+minor_units = 2
+countries = ["SINGAPORE"]
+
+[[currency]]
+code = "SBD"
+name = "Solomon Islands Dollar"
+numeric = "090"
+minor_units = 2
+countries = ["SOLOMON ISLANDS"]
+
+[[currency]]
+code = "SOS"
+name = "Somali Shilling"
+numeric = "706"
+minor_units = 2
+countries = ["SOMALIA"]
+
+[[currency]]
+code = "SSP"
+name = "South Sudanese Pound"
+numeric = "728"
+minor_units = 2
+countries = ["SOUTH SUDAN"]
+
+[[currency]]
+code = "SDG"
+name = "Sudanese Pound"
+numeric = "938"
+minor_units = 2
+countries = ["SUDAN (THE)"]
+
+[[currency]]
+code = "SRD"
+name = "Surinam Dollar"
+numeric = "968"
+minor_units = 2
+countries = ["SURINAME"]
+
+[[currency]]
+code = "SEK"
+name = "Swedish Krona"
+numeric = "752"
+minor_units = 2
+countries = ["SWEDEN"]
+
+[[currency]]
+code = "SYP"
+name = "Syrian Pound"
+numeric = "760"
+minor_units = 2
+countries = ["SYRIAN ARAB REPUBLIC"]

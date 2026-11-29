@@ -1,0 +1,12 @@
+# Bookkeepy 1 — locale catalog: en · part gallery-templates (RULE-DATA-005 split, M3-15).
+
+[messages]
+"gallery.templates.shell.caption" = "Shell — title bar + sidebar + content + status bar"
+"gallery.templates.shell.workspace" = "Money"
+"gallery.templates.shell.nav" = "Navigation"
+"gallery.templates.shell.overview" = "Overview"
+"gallery.templates.board.caption" = "Board — dashboard grid of cards"
+"gallery.templates.places.caption" = "Places — saved locations breadcrumb"
+"gallery.templates.places.home" = "home"
+"gallery.templates.places.overview" = "overview"
+"gallery.templates.places.here" = "you are here"

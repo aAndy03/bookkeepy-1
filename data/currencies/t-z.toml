@@ -1,0 +1,288 @@
+# Bookkeepy 1 — currencies part t-z (M3-14 RULE-DATA-005 split; regenerate only from the official ISO source).
+
+[[currency]]
+code = "USD"
+name = "US Dollar"
+numeric = "840"
+minor_units = 2
+countries = ["AMERICAN SAMOA", "BONAIRE", "SINT EUSTATIUS AND SABA", "BRITISH INDIAN OCEAN TERRITORY (THE)", "ECUADOR", "EL SALVADOR", "GUAM", "HAITI", "MARSHALL ISLANDS (THE)", "MICRONESIA (FEDERATED STATES OF)", "NORTHERN MARIANA ISLANDS (THE)", "PALAU", "PANAMA", "PUERTO RICO", "TIMOR-LESTE", "TURKS AND CAICOS ISLANDS (THE)", "UNITED STATES MINOR OUTLYING ISLANDS (THE)", "UNITED STATES OF AMERICA (THE)", "VIRGIN ISLANDS (BRITISH)", "VIRGIN ISLANDS (U.S.)"]
+
+[[currency]]
+code = "XCD"
+name = "East Caribbean Dollar"
+numeric = "951"
+minor_units = 2
+countries = ["ANGUILLA", "ANTIGUA AND BARBUDA", "DOMINICA", "GRENADA", "MONTSERRAT", "SAINT KITTS AND NEVIS", "SAINT LUCIA", "SAINT VINCENT AND THE GRENADINES"]
+
+[[currency]]
+code = "XOF"
+name = "CFA Franc BCEAO"
+numeric = "952"
+minor_units = 0
+countries = ["BENIN", "BURKINA FASO", "CÔTE D'IVOIRE", "GUINEA-BISSAU", "MALI", "NIGER (THE)", "SENEGAL", "TOGO"]
+
+[[currency]]
+code = "XAF"
+name = "CFA Franc BEAC"
+numeric = "950"
+minor_units = 0
+countries = ["CAMEROON", "CENTRAL AFRICAN REPUBLIC (THE)", "CHAD", "CONGO (THE)", "EQUATORIAL GUINEA", "GABON"]
+
+[[currency]]
+code = "XCG"
+name = "Caribbean Guilder"
+numeric = "532"
+minor_units = 2
+countries = ["CURAÇAO", "SINT MAARTEN (DUTCH PART)"]
+
+[[currency]]
+code = "XPF"
+name = "CFP Franc"
+numeric = "953"
+minor_units = 0
+countries = ["FRENCH POLYNESIA", "NEW CALEDONIA", "WALLIS AND FUTUNA"]
+
+[[currency]]
+code = "XDR"
+name = "SDR (Special Drawing Right)"
+numeric = "960"
+minor_units = "N.A."
+countries = ["INTERNATIONAL MONETARY FUND (IMF) "]
+
+[[currency]]
+code = "ZAR"
+name = "Rand"
+numeric = "710"
+minor_units = 2
+countries = ["LESOTHO", "NAMIBIA", "SOUTH AFRICA"]
+
+[[currency]]
+code = "XUA"
+name = "ADB Unit of Account"
+numeric = "965"
+minor_units = "N.A."
+countries = ["MEMBER COUNTRIES OF THE AFRICAN DEVELOPMENT BANK GROUP"]
+
+[[currency]]
+code = "WST"
+name = "Tala"
+numeric = "882"
+minor_units = 2
+countries = ["SAMOA"]
+
+[[currency]]
+code = "XSU"
+name = "Sucre"
+numeric = "994"
+minor_units = "N.A."
+countries = ["SISTEMA UNITARIO DE COMPENSACION REGIONAL DE PAGOS \"SUCRE\""]
+
+[[currency]]
+code = "TWD"
+name = "New Taiwan Dollar"
+numeric = "901"
+minor_units = 2
+countries = ["TAIWAN (PROVINCE OF CHINA)"]
+
+[[currency]]
+code = "TJS"
+name = "Somoni"
+numeric = "972"
+minor_units = 2
+countries = ["TAJIKISTAN"]
+
+[[currency]]
+code = "TZS"
+name = "Tanzanian Shilling"
+numeric = "834"
+minor_units = 2
+countries = ["TANZANIA", "UNITED REPUBLIC OF"]
+
+[[currency]]
+code = "THB"
+name = "Baht"
+numeric = "764"
+minor_units = 2
+countries = ["THAILAND"]
+
+[[currency]]
+code = "TOP"
+name = "Pa’anga"
+numeric = "776"
+minor_units = 2
+countries = ["TONGA"]
+
+[[currency]]
+code = "TTD"
+name = "Trinidad and Tobago Dollar"
+numeric = "780"
+minor_units = 2
+countries = ["TRINIDAD AND TOBAGO"]
+
+[[currency]]
+code = "TND"
+name = "Tunisian Dinar"
+numeric = "788"
+minor_units = 3
+countries = ["TUNISIA"]
+
+[[currency]]
+code = "TRY"
+name = "Turkish Lira"
+numeric = "949"
+minor_units = 2
+countries = ["TÜRKİYE"]
+
+[[currency]]
+code = "TMT"
+name = "Turkmenistan New Manat"
+numeric = "934"
+minor_units = 2
+countries = ["TURKMENISTAN"]
+
+[[currency]]
+code = "UGX"
+name = "Uganda Shilling"
+numeric = "800"
+minor_units = 0
+countries = ["UGANDA"]
+
+[[currency]]
+code = "UAH"
+name = "Hryvnia"
+numeric = "980"
+minor_units = 2
+countries = ["UKRAINE"]
+
+[[currency]]
+code = "UYU"
+name = "Peso Uruguayo"
+numeric = "858"
+minor_units = 2
+countries = ["URUGUAY"]
+
+[[currency]]
+code = "UZS"
+name = "Uzbekistan Sum"
+numeric = "860"
+minor_units = 2
+countries = ["UZBEKISTAN"]
+
+[[currency]]
+code = "VUV"
+name = "Vatu"
+numeric = "548"
+minor_units = 0
+countries = ["VANUATU"]
+
+[[currency]]
+code = "VES"
+name = "Bolívar Soberano"
+numeric = "928"
+minor_units = 2
+countries = ["VENEZUELA (BOLIVARIAN REPUBLIC OF)"]
+
+[[currency]]
+code = "VED"
+name = "Bolívar Soberano"
+numeric = "926"
+minor_units = 2
+countries = ["VENEZUELA (BOLIVARIAN REPUBLIC OF)"]
+
+[[currency]]
+code = "VND"
+name = "Dong"
+numeric = "704"
+minor_units = 0
+countries = ["VIET NAM"]
+
+[[currency]]
+code = "YER"
+name = "Yemeni Rial"
+numeric = "886"
+minor_units = 2
+countries = ["YEMEN"]
+
+[[currency]]
+code = "ZMW"
+name = "Zambian Kwacha"
+numeric = "967"
+minor_units = 2
+countries = ["ZAMBIA"]
+
+[[currency]]
+code = "ZWG"
+name = "Zimbabwe Gold"
+numeric = "924"
+minor_units = 2
+countries = ["ZIMBABWE"]
+
+[[currency]]
+code = "XBA"
+name = "Bond Markets Unit European Composite Unit (EURCO)"
+numeric = "955"
+minor_units = "N.A."
+countries = ["ZZ01_Bond Markets Unit European_EURCO"]
+
+[[currency]]
+code = "XBB"
+name = "Bond Markets Unit European Monetary Unit (E.M.U.-6)"
+numeric = "956"
+minor_units = "N.A."
+countries = ["ZZ02_Bond Markets Unit European_EMU-6"]
+
+[[currency]]
+code = "XBC"
+name = "Bond Markets Unit European Unit of Account 9 (E.U.A.-9)"
+numeric = "957"
+minor_units = "N.A."
+countries = ["ZZ03_Bond Markets Unit European_EUA-9"]
+
+[[currency]]
+code = "XBD"
+name = "Bond Markets Unit European Unit of Account 17 (E.U.A.-17)"
+numeric = "958"
+minor_units = "N.A."
+countries = ["ZZ04_Bond Markets Unit European_EUA-17"]
+
+[[currency]]
+code = "XTS"
+name = "Codes specifically reserved for testing purposes"
+numeric = "963"
+minor_units = "N.A."
+countries = ["ZZ06_Testing_Code"]
+
+[[currency]]
+code = "XXX"
+name = "The codes assigned for transactions where no currency is involved"
+numeric = "999"
+minor_units = "N.A."
+countries = ["ZZ07_No_Currency"]
+
+[[currency]]
+code = "XAU"
+name = "Gold"
+numeric = "959"
+minor_units = "N.A."
+countries = ["ZZ08_Gold"]
+
+[[currency]]
+code = "XPD"
+name = "Palladium"
+numeric = "964"
+minor_units = "N.A."
+countries = ["ZZ09_Palladium"]
+
+[[currency]]
+code = "XPT"
+name = "Platinum"
+numeric = "962"
+minor_units = "N.A."
+countries = ["ZZ10_Platinum"]
+
+[[currency]]
+code = "XAG"
+name = "Silver"
+numeric = "961"
+minor_units = "N.A."
+countries = ["ZZ11_Silver"]

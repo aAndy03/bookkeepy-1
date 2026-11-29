@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Widget metadata — RULE-UI-008 (schema v1, frozen M3-17).
+
+[widget]
+id = "table"
+version = 1
+layer = "organisms"
+source = "source.rs"
+traits = ["selectable"]
+
+[[variant]]
+id = "selectable"
+trait = "selectable"
+file = "variant_selectable.rs"
+
+[[changelog]]
+version = 1
+summary_en = "Seed organism (M3-20): data table with the `selectable` capability — checkbox column + bulk action bar (F20); selection state is the pure, tested `selection::SelectionSet` owned by the caller."
+summary_ro = "Organism inițial (M3-20): tabel cu capabilitatea `selectable` — coloană de checkbox + bară de acțiuni în masă (F20); starea selecției e `selection::SelectionSet` pur, testat, deținut de apelant."

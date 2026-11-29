@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Widget metadata — RULE-UI-008 (schema v1, frozen M3-17).
+
+[widget]
+id = "context-menu"
+version = 1
+layer = "atoms"
+source = "source.rs"
+traits = ["menu"]
+
+[[variant]]
+id = "context"
+trait = "menu"
+file = "variant_context.rs"
+
+[[changelog]]
+version = 1
+summary_en = "Seed atom (M3-22): the shared context-menu surface (F21) — entries come from the shared action registry localized per entity kind; the pure `menu::MenuState` engine (open/highlight/select, keyboard nav skips disabled) is unit-tested; the `menu`/`context` variant renders rows from theme tokens."
+summary_ro = "Atom inițial (M3-22): suprafața comună de meniu contextual (F21) — intrările vin din registrul comun de acțiuni, localizate per tip de entitate; motorul pur `menu::MenuState` (deschidere/evidențiere/selecție, navigarea cu tastatura sare peste cele dezactivate) e testat; varianta `menu`/`context` randează rânduri din tokeni de temă."

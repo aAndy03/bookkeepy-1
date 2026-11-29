@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Widget metadata — RULE-UI-008 (schema v1, frozen M3-17) + the contract `cargo xtask
+# govern ui` enforces: `traits` ⊆ capabilities::REGISTERED; every [[variant]] toggles a
+# registered trait via a sibling variant_*.rs; every released version has a
+# [[changelog]] entry.
+
+[widget]
+id = "date"
+version = 1
+layer = "atoms"
+source = "source.rs"
+traits = []
+
+[[changelog]]
+version = 1
+summary_en = "Seed atom (M3-18): civil date rendered per the active locale (en MM/DD/YYYY, ro DD.MM.YYYY) via jiff; token-driven typography."
+summary_ro = "Atom inițial (M3-18): dată calendaristică randată per locale (en LL/ZZ/AAAA, ro ZZ.LL.AAAA) prin jiff; tipografie din tokeni."
