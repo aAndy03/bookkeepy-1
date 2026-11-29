@@ -145,6 +145,35 @@ pub fn create_party(db: &Db, bus: &Bus, name: &str, reason: &str) -> Result<Enti
     Ok(catalog::create_party(db, bus, &Actor::User, name, reason)?)
 }
 
+/// Get-or-create a category by name (idempotent — quick-create from pickers, M3-51).
+pub fn ensure_category(
+    db: &Db,
+    bus: &Bus,
+    name: &str,
+    account_type: accounts::AccountType,
+    reason: &str,
+) -> Result<EntityId, AppError> {
+    if let Some((id, _)) = catalog::list_categories(db, true)?
+        .into_iter()
+        .map(|c| (c.id, c.name))
+        .find(|(_, n)| n == name)
+    {
+        return Ok(id);
+    }
+    create_category(db, bus, name, account_type, reason)
+}
+
+/// Get-or-create a payee (party) by name (idempotent — M3-51).
+pub fn ensure_party(db: &Db, bus: &Bus, name: &str, reason: &str) -> Result<EntityId, AppError> {
+    if let Some((id, _, _)) = catalog::list_simple(db, "parties", true)?
+        .into_iter()
+        .find(|(_, n, _)| n == name)
+    {
+        return Ok(id);
+    }
+    create_party(db, bus, name, reason)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -173,6 +202,19 @@ mod tests {
             rows.iter()
                 .any(|r| r.account.id == id && r.account.name == "Wallet")
         );
+    }
+
+    #[test]
+    fn ensure_category_and_party_are_idempotent() {
+        let (_d, db, bus) = temp_app();
+        let a =
+            ensure_category(&db, &bus, "Coffee", accounts::AccountType::Expense, "t").expect("c");
+        let b =
+            ensure_category(&db, &bus, "Coffee", accounts::AccountType::Expense, "t").expect("c");
+        assert_eq!(a, b, "same name → same id");
+        let p1 = ensure_party(&db, &bus, "Ana", "t").expect("p");
+        let p2 = ensure_party(&db, &bus, "Ana", "t").expect("p");
+        assert_eq!(p1, p2);
     }
 
     #[test]

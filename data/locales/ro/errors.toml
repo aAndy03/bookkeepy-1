@@ -40,3 +40,5 @@
 "err.form.missing_from" = "Alege contul sursă."
 "err.form.missing_to" = "Alege contul destinație."
 "err.form.missing_category" = "Alege o categorie."
+"err.form.name_empty" = "Introdu un nume."
+"err.form.currency_invalid" = "Cod valutar necunoscut (vezi data/currencies)."

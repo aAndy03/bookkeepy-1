@@ -10,6 +10,7 @@ use gpui_kit::{AppContext as _, WindowBounds};
 fn main() {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     match bookkeepy_app::shell::Shell::boot(&argv) {
+        Ok(BootOutcome::NeedsOnboarding) => run_onboarding(),
         Ok(BootOutcome::Forwarded(args)) => {
             // ADR-0016: another instance owns the profile — args were written to its
             // inbox; focus happens there. Exit 0.
@@ -22,6 +23,36 @@ fn main() {
             std::process::exit(1);
         }
     }
+}
+
+/// First run: open the window in onboarding mode (M3-53) — finishing creates the
+/// first profile + account and swaps the shell into normal mode.
+fn run_onboarding() {
+    gpui_kit::application()
+        .with_assets(bookkeepy_ui::api::assets::BookkeepyAssets)
+        .run(move |cx| {
+            gpui_kit::init(cx);
+            bookkeepy_ui::api::fonts::register(cx);
+            bookkeepy_ui::theme::apply(bookkeepy_primary_data::theme::Mode::Dark, cx);
+            cx.set_global(bookkeepy_ui::api::surfaces::NotifyStack::default());
+            cx.set_global(bookkeepy_ui::api::widgets::UiLocale(
+                bookkeepy_i18n::Locale::En,
+            ));
+            let options = gpui_kit::WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds {
+                    origin: gpui_kit::point(gpui_kit::px(160.), gpui_kit::px(120.)),
+                    size: gpui_kit::size(gpui_kit::px(900.), gpui_kit::px(640.)),
+                })),
+                ..gpui_kit::component::TitleBar::window_options()
+            };
+            if gpui_kit::open_window(options, cx, |window, cx| {
+                cx.new(|cx| bookkeepy_app::shell_view::ShellView::onboarding(window, cx))
+            })
+            .is_err()
+            {
+                eprintln!("bookkeepy: failed to open window");
+            }
+        });
 }
 
 /// Run the gpui-kit event loop with one window (window state restored from `ui_state`,
@@ -60,8 +91,10 @@ fn run_ui(shell: bookkeepy_app::shell::Shell) {
             }
             bookkeepy_app::shortcuts::bind_global(cx, quit_shim::Quit);
             let services = std::rc::Rc::new(shell.services);
-            if gpui_kit::open_window(options, cx, |_window, cx| {
-                cx.new(|cx| bookkeepy_app::shell_view::ShellView::new(services, first_run, cx))
+            if gpui_kit::open_window(options, cx, |window, cx| {
+                cx.new(|cx| {
+                    bookkeepy_app::shell_view::ShellView::new(services, first_run, window, cx)
+                })
             })
             .is_err()
             {

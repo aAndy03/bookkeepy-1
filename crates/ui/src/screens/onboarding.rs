@@ -2,12 +2,19 @@
 //! Onboarding flow (M3-53, F17): a pure state machine — welcome → profile name → first
 //! account → first transaction → done. First run is detected by the app shell
 //! (M3-35 flag / empty registry); the flow never blocks the app (RULE-UX-001) — the
-//! user can skip to the shell at any step.
+//! user can skip at any step. On Done, `on_finish` (app-provided) creates the profile
+//! and opens the session.
 
-use gpui_kit::base::v_flex;
+use std::rc::Rc;
+
+use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::ActiveTheme as _;
+use gpui_kit::component::Sizable as _;
+use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::input::{AnyInputState, Input, InputState};
 use gpui_kit::{
-    Context, IntoElement, ParentElement as _, Render, SharedString, Styled as _, Window, div, px,
+    App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _,
+    Subscription, Window, div, px,
 };
 
 use crate::i18n;
@@ -38,6 +45,17 @@ impl Step {
             Step::Done => None,
         }
     }
+}
+
+/// The data the app needs to create the profile + first account on finish.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OnboardingResult {
+    /// Profile name.
+    pub profile_name: String,
+    /// First account name.
+    pub account_name: String,
+    /// First account currency (ISO).
+    pub account_currency: String,
 }
 
 /// Pure onboarding state machine (unit-tested without a window).
@@ -73,7 +91,7 @@ impl OnboardingFlow {
         self.step
     }
 
-    /// Skip onboarding entirely → the shell (never blocked, RULE-UX-001).
+    /// Skip onboarding entirely → done (never blocked, RULE-UX-001).
     pub fn skip(&mut self) -> Step {
         self.step = Step::Done;
         self.step
@@ -89,31 +107,73 @@ impl OnboardingFlow {
             }
         }
     }
+
+    /// The finish payload (valid once past the account step).
+    pub fn result(&self) -> OnboardingResult {
+        OnboardingResult {
+            profile_name: self.profile_name.trim().to_string(),
+            account_name: self.account_name.trim().to_string(),
+            account_currency: self.account_currency.clone(),
+        }
+    }
 }
+
+/// Finish handler: the app creates the profile + first account and enters the shell.
+pub type FinishHandler = Rc<dyn Fn(OnboardingResult, &mut Window, &mut App)>;
 
 /// The onboarding view (thin projection over the flow).
 pub struct OnboardingScreen {
     /// The pure flow state.
     pub flow: OnboardingFlow,
+    on_finish: Option<FinishHandler>,
+    profile_input: Entity<InputState>,
+    account_input: Entity<InputState>,
+    _subs: Vec<Subscription>,
 }
 
 impl OnboardingScreen {
-    /// A fresh onboarding flow.
-    pub fn new() -> Self {
+    /// A fresh onboarding flow with its two text inputs.
+    pub fn new(window: &mut Window, cx: &mut Context<'_, Self>) -> Self {
+        let profile_input = cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder(i18n::tr(cx, "onboarding.profile_name.placeholder"))
+        });
+        let account_input = cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder(i18n::tr(cx, "onboarding.account_name.placeholder"))
+        });
+        let s1 = cx.observe(&profile_input, |this, _ev, cx| {
+            let v = AnyInputState::Input(this.profile_input.clone())
+                .value(cx)
+                .to_string();
+            this.flow.profile_name = v;
+            cx.notify();
+        });
+        let s2 = cx.observe(&account_input, |this, _ev, cx| {
+            let v = AnyInputState::Input(this.account_input.clone())
+                .value(cx)
+                .to_string();
+            this.flow.account_name = v;
+            cx.notify();
+        });
         Self {
             flow: OnboardingFlow::default(),
+            on_finish: None,
+            profile_input,
+            account_input,
+            _subs: vec![s1, s2],
         }
     }
-}
 
-impl Default for OnboardingScreen {
-    fn default() -> Self {
-        Self::new()
+    /// With a finish handler (app-provided).
+    pub fn with_finish(mut self, f: FinishHandler) -> Self {
+        self.on_finish = Some(f);
+        self
     }
 }
 
 impl Render for OnboardingScreen {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
         let theme = cx.theme();
         let (title_key, sub_key) = match self.flow.step {
             Step::Welcome => ("onboarding.welcome", "onboarding.step.welcome.sub"),
@@ -128,7 +188,7 @@ impl Render for OnboardingScreen {
             ),
             Step::Done => ("onboarding.done", "onboarding.step.done.sub"),
         };
-        v_flex()
+        let mut col = v_flex()
             .gap_3()
             .w_full()
             .p_6()
@@ -143,14 +203,52 @@ impl Render for OnboardingScreen {
                     .text_size(px(13.))
                     .text_color(theme.muted_foreground)
                     .child(i18n::tr(cx, sub_key)),
-            )
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .text_color(theme.muted_foreground)
-                    .child(SharedString::from(format!("step {:?}", self.flow.step))),
-            )
-            .into_any_element()
+            );
+        match self.flow.step {
+            Step::Profile => {
+                col = col.child(Input::new(&self.profile_input).w_full());
+            }
+            Step::Account => {
+                col = col.child(Input::new(&self.account_input).w_full());
+            }
+            _ => {}
+        }
+        let step = self.flow.step;
+        let mut actions = h_flex().gap_2();
+        actions = actions.child(
+            Button::new("onb-next")
+                .label(i18n::tr(cx, "onboarding.next"))
+                .small()
+                .on_click(cx.listener(move |this: &mut Self, _ev, window, cx| {
+                    if !this.flow.can_advance() {
+                        return; // required field empty — no-op, never blocked harshly
+                    }
+                    let next = this.flow.advance();
+                    if next == Step::Done
+                        && let Some(f) = &this.on_finish
+                    {
+                        f(this.flow.result(), window, cx);
+                    }
+                    cx.notify();
+                })),
+        );
+        if step != Step::Done {
+            actions = actions.child(
+                Button::new("onb-skip")
+                    .label(i18n::tr(cx, "onboarding.skip"))
+                    .ghost()
+                    .small()
+                    .on_click(cx.listener(move |this: &mut Self, _ev, window, cx| {
+                        this.flow.skip();
+                        if let Some(f) = &this.on_finish {
+                            f(this.flow.result(), window, cx);
+                        }
+                        cx.notify();
+                    })),
+            );
+        }
+        let _ = window;
+        col.child(actions).into_any_element()
     }
 }
 
@@ -174,6 +272,10 @@ mod tests {
         assert_eq!(f.advance(), Step::FirstTx);
         assert_eq!(f.advance(), Step::Done);
         assert_eq!(f.advance(), Step::Done, "done is terminal");
+        let r = f.result();
+        assert_eq!(r.profile_name, "Personal");
+        assert_eq!(r.account_name, "Wallet");
+        assert_eq!(r.account_currency, "RON");
     }
 
     #[test]

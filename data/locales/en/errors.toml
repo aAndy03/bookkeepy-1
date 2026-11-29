@@ -40,3 +40,5 @@
 "err.form.missing_from" = "Choose the source account."
 "err.form.missing_to" = "Choose the destination account."
 "err.form.missing_category" = "Choose a category."
+"err.form.name_empty" = "Enter a name."
+"err.form.currency_invalid" = "Unknown currency code (see data/currencies)."

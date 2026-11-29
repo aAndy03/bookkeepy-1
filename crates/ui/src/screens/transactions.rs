@@ -7,6 +7,7 @@
 use std::rc::Rc;
 
 use bookkeepy_app_services::App as ServicesApp;
+use bookkeepy_app_services::TxStatus;
 use bookkeepy_app_services::api::queries::{self, TxFilter, TxListRow};
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::ActiveTheme as _;
@@ -54,6 +55,56 @@ impl TransactionsPresenter {
         if self.selection.contains(row) != checked {
             self.selection.toggle(row);
         }
+    }
+
+    /// Set the status of the selected transactions (M3-45; transition-validated).
+    pub fn set_status_selected(
+        &mut self,
+        services: &ServicesApp,
+        status: TxStatus,
+    ) -> Result<usize, String> {
+        let mut n = 0;
+        for i in self.selection.iter() {
+            if let Some(row) = self.rows.get(i) {
+                bookkeepy_app_services::api::commands::set_tx_status(
+                    services.db(),
+                    services.bus(),
+                    row.tx.id,
+                    status,
+                    "transactions screen: bulk status",
+                )
+                .map_err(|e| e.to_string())?;
+                n += 1;
+            }
+        }
+        self.selection.clear();
+        self.reload(services)?;
+        Ok(n)
+    }
+
+    /// Edit the first selected transaction via reversal+replacement (M3-43, audited).
+    pub fn edit_selected(
+        &mut self,
+        services: &ServicesApp,
+        new: bookkeepy_app_services::NewTransaction,
+    ) -> Result<bool, String> {
+        let Some(i) = self.selection.iter().next() else {
+            return Ok(false);
+        };
+        let Some(row) = self.rows.get(i) else {
+            return Ok(false);
+        };
+        bookkeepy_app_services::api::commands::edit_transaction(
+            services.db(),
+            services.bus(),
+            row.tx.id,
+            new,
+            "transactions screen: edit",
+        )
+        .map_err(|e| e.to_string())?;
+        self.selection.clear();
+        self.reload(services)?;
+        Ok(true)
     }
 
     /// Void the selected transactions via the shared command (audited; M3-44/49).
@@ -159,18 +210,48 @@ impl Render for TransactionsScreen {
                 }
             });
         body = body.child(table);
-        body = body.child(
-            h_flex().gap_2().child(
-                div()
-                    .text_size(px(12.))
-                    .text_color(theme.muted_foreground)
-                    .child(SharedString::from(format!(
-                        "{} {}",
-                        self.presenter.selection.len(),
-                        i18n::tr(cx, "screen.transactions.selected")
-                    ))),
-            ),
+        let n_sel = self.presenter.selection.len();
+        let mut bar = h_flex().gap_2().items_center().child(
+            div()
+                .text_size(px(12.))
+                .text_color(theme.muted_foreground)
+                .child(SharedString::from(format!(
+                    "{n_sel} {} ({})",
+                    i18n::tr(cx, "screen.transactions.selected"),
+                    i18n::tr(cx, "screen.transactions.bulk")
+                ))),
         );
+        if n_sel > 0 {
+            use gpui_kit::component::Sizable as _;
+            use gpui_kit::component::button::{Button, ButtonVariants as _};
+            for (id, key, status) in [
+                ("bulk-void", "action.tx.void", TxStatus::Voided),
+                ("bulk-cleared", "action.tx.cleared", TxStatus::Cleared),
+                (
+                    "bulk-reconciled",
+                    "action.tx.reconciled",
+                    TxStatus::Reconciled,
+                ),
+            ] {
+                let this = cx.weak_entity();
+                bar = bar.child(
+                    Button::new(id)
+                        .label(i18n::tr(cx, key))
+                        .ghost()
+                        .small()
+                        .on_click(move |_e, _w, cx| {
+                            if let Some(this) = this.upgrade() {
+                                this.update(cx, |this, _cx| {
+                                    let _ = this
+                                        .presenter
+                                        .set_status_selected(&this.services.clone(), status);
+                                });
+                            }
+                        }),
+                );
+            }
+        }
+        body = body.child(bar);
         body.into_any_element()
     }
 }

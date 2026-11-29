@@ -10,10 +10,13 @@ use bookkeepy_app_services::App as ServicesApp;
 use bookkeepy_app_services::api::queries::{self, AccountBalanceRow};
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::ActiveTheme as _;
+use gpui_kit::component::Sizable as _;
+use gpui_kit::component::button::ButtonVariants as _;
 use gpui_kit::{
     Context, IntoElement, ParentElement as _, Render, SharedString, Styled as _, Window, div, px,
 };
 
+use super::account_form::{AccountForm, AccountFormError};
 use super::empty::EmptyState;
 use crate::i18n;
 use crate::widgets::organisms::table::selection::SelectionSet;
@@ -71,6 +74,10 @@ pub struct AccountsScreen {
     services: Rc<ServicesApp>,
     /// The pure presenter.
     pub presenter: AccountsPresenter,
+    /// The add-account form state (M3-40); `Some` while the inline form is open.
+    pub form: Option<AccountForm>,
+    /// Last form error (localized at render).
+    pub form_error: Option<AccountFormError>,
 }
 
 impl AccountsScreen {
@@ -86,6 +93,39 @@ impl AccountsScreen {
         Self {
             services,
             presenter,
+            form: None,
+            form_error: None,
+        }
+    }
+
+    /// Submit the open account form through the audited command (M3-40).
+    pub fn submit_form(&mut self) -> Result<(), String> {
+        let Some(form) = &self.form else {
+            return Err("no form open".into());
+        };
+        match form.validate() {
+            Err(e) => {
+                self.form_error = Some(e);
+                Err("invalid".into())
+            }
+            Ok(cur) => {
+                self.form_error = None;
+                let r = bookkeepy_app_services::api::commands::create_account(
+                    self.services.db(),
+                    self.services.bus(),
+                    form.name.trim(),
+                    form.ty,
+                    cur.as_str(),
+                    "accounts screen: new account",
+                )
+                .map(|_| ())
+                .map_err(|e| e.to_string());
+                if r.is_ok() {
+                    self.form = None;
+                    let _ = self.presenter.reload(&self.services);
+                }
+                r
+            }
         }
     }
 }
@@ -129,11 +169,41 @@ impl Render for AccountsScreen {
             .collect();
         let selection = self.presenter.selection.clone();
         let mut body = v_flex().gap_3().w_full().child(
-            div()
-                .text_size(px(18.))
-                .text_color(theme.foreground)
-                .child(title),
+            h_flex()
+                .items_center()
+                .child(
+                    div()
+                        .text_size(px(18.))
+                        .text_color(theme.foreground)
+                        .child(title),
+                )
+                .child(
+                    gpui_kit::component::button::Button::new("accounts-new")
+                        .label(i18n::tr(cx, "screen.accounts.new"))
+                        .ghost()
+                        .small()
+                        .on_click(cx.listener(|this: &mut Self, _e, _w, cx| {
+                            this.form = Some(AccountForm::default());
+                            cx.notify();
+                        })),
+                ),
         );
+        if self.form.is_some() {
+            body = body.child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(theme.muted_foreground)
+                    .child(i18n::tr(cx, "screen.accounts.form.name.placeholder")),
+            );
+            if let Some(e) = &self.form_error {
+                body = body.child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(theme.danger)
+                        .child(i18n::tr(cx, e.key())),
+                );
+            }
+        }
         let this = cx.weak_entity();
         let table = Table::new(rows)
             .selectable()

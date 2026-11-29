@@ -58,10 +58,14 @@ pub struct QuickAddForm {
     pub from: Option<EntityId>,
     /// Destination account.
     pub to: Option<EntityId>,
-    /// Category.
+    /// Category (picked id, or free text to quick-create — M3-51).
     pub category_id: Option<EntityId>,
-    /// Payee.
+    /// Category name typed (resolved/created on submit).
+    pub category_name: String,
+    /// Payee (picked id, or free text to quick-create — M3-51).
     pub payee_id: Option<EntityId>,
+    /// Payee name typed (resolved/created on submit).
+    pub payee_name: String,
     /// Note.
     pub note: String,
     /// Value date (civil, profile tz applied at submit).
@@ -85,7 +89,9 @@ impl QuickAddForm {
             from: None,
             to: None,
             category_id: None,
+            category_name: String::new(),
             payee_id: None,
+            payee_name: String::new(),
             note: String::new(),
             value_date: None,
             currency: None,
@@ -187,8 +193,33 @@ impl QuickAddScreen {
         }
     }
 
-    /// Submit through the audited command (M3-42 guard: compile + post).
+    /// Submit through the audited command (M3-42 guard: compile + post). Free-text
+    /// category/payee names are resolved-or-created idempotently (M3-51).
     pub fn submit(&mut self) -> Result<(), String> {
+        // Resolve quick-create names first (audited creates).
+        if self.form.category_id.is_none() && !self.form.category_name.trim().is_empty() {
+            match bookkeepy_app_services::api::commands::ensure_category(
+                self.services.db(),
+                self.services.bus(),
+                self.form.category_name.trim(),
+                bookkeepy_app_services::AccountType::Expense,
+                "quick add: category",
+            ) {
+                Ok(id) => self.form.category_id = Some(id),
+                Err(e) => return Err(e.to_string()),
+            }
+        }
+        if self.form.payee_id.is_none() && !self.form.payee_name.trim().is_empty() {
+            match bookkeepy_app_services::api::commands::ensure_party(
+                self.services.db(),
+                self.services.bus(),
+                self.form.payee_name.trim(),
+                "quick add: payee",
+            ) {
+                Ok(id) => self.form.payee_id = Some(id),
+                Err(e) => return Err(e.to_string()),
+            }
+        }
         match self.form.to_new_transaction() {
             Err(e) => {
                 self.error = Some(e);

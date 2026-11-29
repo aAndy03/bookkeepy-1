@@ -54,10 +54,12 @@ impl Shell {
                 registry.set_active(&data_dir, id)?;
                 id
             }
-            None => registry
-                .active()
-                .map(|p| p.id)
-                .ok_or_else(|| AppError::Cli("no profile yet — first run (F17)".into()))?,
+            None => match registry.active().map(|p| p.id) {
+                Some(id) => id,
+                // First run (F17): no profile yet — the app opens in onboarding mode
+                // and creates the first profile there (M3-53), never an error exit.
+                None => return Ok(BootOutcome::NeedsOnboarding),
+            },
         };
         let roots =
             bookkeepy_profile::ProfileRoots::new(data_dir.join(format!("profiles/{profile}")));
@@ -104,6 +106,8 @@ impl Shell {
 
 /// The outcome of [`Shell::boot`].
 pub enum BootOutcome {
+    /// First run: no profile exists — open the onboarding flow (F17, M3-53).
+    NeedsOnboarding,
     /// We are the primary instance — run the UI with this shell.
     Primary(Box<Shell>),
     /// Another instance owns the profile; we forwarded `args` — exit 0 (ADR-0016).

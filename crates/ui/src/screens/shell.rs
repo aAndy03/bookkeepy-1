@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The app shell (M3-37): TitleBar + sidebar nav + content area + HUD strip, following
-//! the design-language shell pattern (sidebar width from `data/theme/layout.toml`,
+//! The app shell (M3-37): TitleBar + sidebar nav + content area, following the
+//! design-language shell pattern (sidebar width from `data/theme/layout.toml`,
 //! token-only colors). Nav is a pure registry-driven enum (tested); the view swaps the
-//! retained child screen views. Real labels come from locale keys, never hardcoded.
+//! retained child screen views. First run (no profile) → onboarding mode: the shell
+//! holds no services until onboarding creates the first profile (M3-53).
 
 use std::rc::Rc;
 
@@ -15,9 +16,9 @@ use gpui_kit::{
     Styled as _, Window, div, px,
 };
 
-use super::{
-    accounts::AccountsScreen, onboarding::OnboardingScreen, transactions::TransactionsScreen,
-};
+use super::accounts::AccountsScreen;
+use super::onboarding::{FinishHandler, OnboardingScreen};
+use super::transactions::TransactionsScreen;
 use crate::i18n;
 
 /// The app's screens (nav registry — new screens register here, M3-37).
@@ -32,8 +33,8 @@ pub enum Nav {
 }
 
 impl Nav {
-    /// All nav entries in sidebar order.
-    pub const ALL: [Nav; 3] = [Nav::Accounts, Nav::Transactions, Nav::Onboarding];
+    /// All nav entries in sidebar order (onboarding hidden once a profile exists).
+    pub const ALL: [Nav; 2] = [Nav::Accounts, Nav::Transactions];
 
     /// The locale key of the screen title.
     pub fn title_key(self) -> &'static str {
@@ -45,60 +46,110 @@ impl Nav {
     }
 }
 
-/// The app shell view: chrome + nav + content.
+/// The app shell view: chrome + nav + content. In onboarding mode (first run) the
+/// services handle is absent and only the onboarding screen renders.
 pub struct AppShell {
-    services: Rc<ServicesApp>,
+    services: Option<Rc<ServicesApp>>,
     /// Current nav.
     pub nav: Nav,
-    accounts: AnyView,
-    transactions: AnyView,
     onboarding: AnyView,
+    accounts: Option<AnyView>,
+    transactions: Option<AnyView>,
 }
 
 impl AppShell {
     /// Build the shell over the app services (first run → onboarding nav).
-    pub fn new(services: Rc<ServicesApp>, cx: &mut Context<'_, Self>) -> Self {
+    pub fn new(
+        services: Rc<ServicesApp>,
+        first_run: bool,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) -> Self {
         let accounts = cx.new(|_cx| AccountsScreen::new(services.clone())).into();
         let transactions = cx
             .new(|_cx| TransactionsScreen::new(services.clone()))
             .into();
-        let onboarding = cx.new(|_cx| OnboardingScreen::new()).into();
+        let onboarding = cx.new(|cx| OnboardingScreen::new(window, cx)).into();
         Self {
-            services,
-            nav: Nav::Accounts,
-            accounts,
-            transactions,
+            services: Some(services),
+            nav: if first_run {
+                Nav::Onboarding
+            } else {
+                Nav::Accounts
+            },
             onboarding,
+            accounts: Some(accounts),
+            transactions: Some(transactions),
         }
+    }
+
+    /// Build the ONBOARDING-only shell (first run, no profile yet): on finish the app
+    /// creates the profile + first account, opens the session, and calls `enter_shell`.
+    pub fn onboarding(
+        on_finish: FinishHandler,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) -> Self {
+        let onboarding = cx
+            .new(|cx| OnboardingScreen::new(window, cx).with_finish(on_finish))
+            .into();
+        Self {
+            services: None,
+            nav: Nav::Onboarding,
+            onboarding,
+            accounts: None,
+            transactions: None,
+        }
+    }
+
+    /// Enter the shell with an open session (called by the app after onboarding).
+    pub fn enter_shell(&mut self, services: Rc<ServicesApp>, cx: &mut Context<'_, Self>) {
+        self.accounts = Some(cx.new(|_cx| AccountsScreen::new(services.clone())).into());
+        self.transactions = Some(
+            cx.new(|_cx| TransactionsScreen::new(services.clone()))
+                .into(),
+        );
+        self.services = Some(services);
+        self.nav = Nav::Accounts;
     }
 }
 
 impl Render for AppShell {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
         let theme = cx.theme();
         let sidebar_w = bookkeepy_primary_data::theme::layout().sidebar_expanded_px;
+        let onboarding_mode = self.services.is_none();
         let active = self.nav;
+
         let mut sidebar = Sidebar::new("app-sidebar").side(Side::Left);
-        let mut group = SidebarGroup::new(i18n::tr(cx, "nav.group.money"));
-        for nav in Nav::ALL {
-            let label = i18n::tr(cx, nav.title_key());
-            let item = SidebarMenuItem::new(label)
-                .h(px(24.))
-                .active(nav == active)
-                .on_click(cx.listener(move |this: &mut Self, _ev, _w, cx| {
-                    this.nav = nav;
-                    cx.notify();
-                }));
-            group = group.child(item);
+        if !onboarding_mode {
+            let mut group = SidebarGroup::new(i18n::tr(cx, "nav.group.money"));
+            for nav in Nav::ALL {
+                let label = i18n::tr(cx, nav.title_key());
+                let item = SidebarMenuItem::new(label)
+                    .h(px(24.))
+                    .active(nav == active)
+                    .on_click(cx.listener(move |this: &mut Self, _ev, _w, cx| {
+                        this.nav = nav;
+                        cx.notify();
+                    }));
+                group = group.child(item);
+            }
+            sidebar = sidebar.child(group);
         }
-        sidebar = sidebar.child(group);
 
         let content: AnyView = match self.nav {
-            Nav::Accounts => self.accounts.clone(),
-            Nav::Transactions => self.transactions.clone(),
             Nav::Onboarding => self.onboarding.clone(),
+            Nav::Accounts => self
+                .accounts
+                .clone()
+                .unwrap_or_else(|| self.onboarding.clone()),
+            Nav::Transactions => self
+                .transactions
+                .clone()
+                .unwrap_or_else(|| self.onboarding.clone()),
         };
-        let _ = &self.services;
+        let _ = window;
 
         v_flex()
             .size_full()
@@ -130,7 +181,7 @@ mod tests {
 
     #[test]
     fn nav_registry_is_stable_and_titles_resolve() {
-        assert_eq!(Nav::ALL.len(), 3);
+        assert_eq!(Nav::ALL.len(), 2);
         for n in Nav::ALL {
             assert!(!n.title_key().is_empty());
         }

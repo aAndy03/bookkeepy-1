@@ -5,6 +5,7 @@
 //! tested without a window) and a thin `Render` view over the widget layer. Data flows
 //! through `bookkeepy-app-services::api` only (RULE-UI-004).
 
+pub mod account_form;
 pub mod accounts;
 pub mod empty;
 pub mod onboarding;
@@ -12,9 +13,10 @@ pub mod quick_add;
 pub mod shell;
 pub mod transactions;
 
+pub use account_form::{AccountForm, AccountFormError};
 pub use accounts::{AccountsPresenter, AccountsScreen};
 pub use empty::EmptyState;
-pub use onboarding::{OnboardingFlow, OnboardingScreen};
+pub use onboarding::{FinishHandler, OnboardingFlow, OnboardingResult, OnboardingScreen};
 pub use quick_add::{QuickAddForm, QuickAddScreen};
 pub use shell::{AppShell, Nav};
 pub use transactions::{TransactionsPresenter, TransactionsScreen};
