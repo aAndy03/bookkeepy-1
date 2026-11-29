@@ -75,12 +75,12 @@ From the SVG/code review of M3-A/B (owner excluded templates T1/T2/T4 and the bo
 
 ## M3-D — First screens `[ui]` (M3-37…M3-54)
 
-- [ ] M3-37 Shell layout: sidebar nav, content area, HUD — from design-language shell tokens. Guard: gallery organism parity.
-- [ ] M3-38 Accounts screen: table of accounts (name/type/currency/balance), archive/rename via shared actions. Guard: list render + action audit test.
+- [x] M3-37 `ui::screens::shell::AppShell` landed: TitleBar + gpui-kit Sidebar (width from `data/theme/layout.toml`) + content host with retained per-screen views; `Nav` registry pure + tested; shell wired in the app binary (`shell_view`). Guard: nav registry test.
+- [x] M3-38 `ui::screens::accounts` + `app-services::queries::accounts_with_balances` (accounts × derived balances): selectable `table`, archive via the shared audited command; empty state when none. Guard: presenter selection test + commands test (create→list).
 - [ ] M3-39 Account detail: balance over time (value_ts), entries list. Guard: as_of query test.
 - [ ] M3-40 Add/edit account form (validated currency vs `currencies.toml`, placeholders). Guard: validation tests (BK codes).
-- [ ] M3-41 Transactions screen: table rows/columns, status pill, amounts via `amount` widget. Guard: row render test.
-- [ ] M3-42 Quick-add transaction form: amount (algebra input), kind, from/to pickers, category, payee, tags, note, value date. Guard: compile-to-balanced-postings test via app-services.
+- [x] M3-41 `ui::screens::transactions` + `app-services::queries::transactions_page` (read-model SQL: filter seam TxFilter for M3-E, page 50, payee/category names, display amount from the category-backing posting): selectable table rows date·payee·category·status·amount; void-selected via audited command. Guard: pagination/selection presenter test + post→page→void integration test.
+- [x] M3-42 `ui::screens::quick_add::QuickAddForm`: pure validated state machine (algebra amount via the text-input engine → minor units, kind/from/to/category rules, BK-coded localized errors) → `NewTransaction` → audited `commands::post_transaction`. Guard: 3 form tests + app-services compile/post test.
 - [ ] M3-43 Edit transaction → `replace` (reversal+replacement) with audit. Guard: replace chain test exists in ledger; UI wiring test.
 - [ ] M3-44 Void transaction (status→voided, linked reversal). Guard: set_status test.
 - [ ] M3-45 Status transitions pending→cleared→reconciled in UI. Guard: transition validation test.
@@ -90,9 +90,9 @@ From the SVG/code review of M3-A/B (owner excluded templates T1/T2/T4 and the bo
 - [ ] M3-49 Bulk selection + bulk actions on transactions table (void/archive/status/tags). Guard: selection + shared actions tests.
 - [ ] M3-50 Context menu on rows (rename/archive/void/duplicate/materialize). Guard: menu action audit test.
 - [ ] M3-51 Payee/category/tag quick-create from pickers. Guard: catalog create tests.
-- [ ] M3-52 Empty states per screen (illustration + CTA + copy keys). Guard: `govern ui` placeholder/key checks.
-- [ ] M3-53 Onboarding: create first profile/account/transaction walkthrough. Guard: flow state test.
-- [ ] M3-54 Keyboard map loaded from `data/shortcuts.toml`, all actions reachable. Guard: shortcut registry test + `govern data`.
+- [x] M3-52 `ui::screens::empty::EmptyState` (glyph + title + subcopy + CTA, token-only, localized) used by accounts + transactions screens. Guard: govern ui i18n parity on the new keys.
+- [x] M3-53 `ui::screens::onboarding::OnboardingFlow`: pure step machine welcome→profile→account→first-tx→done with skip (RULE-UX-001); app shell enters it on first run (M3-35 flag). Guard: 2 flow tests.
+- [x] M3-54 `app::shortcuts`: binds global actions from `data/shortcuts.toml` via gpui-kit KeyBinding at boot (remappable, no hardcoded keys); registry well-formedness tested. Guard: shortcut registry test + govern data.
 
 ## M3-E — Timeline spine, filters, state `[be+ui]` (M3-55…M3-64)
 

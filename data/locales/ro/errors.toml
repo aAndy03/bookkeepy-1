@@ -33,3 +33,10 @@
 "err.recur.invalid_schedule" = "Programare de recurență invalidă — verifică intervalul, datele și frecvența."
 "err.recur.expansion_capped" = "Prea multe apariții în acest interval — restrânge perioada pentru a vedea mai multe."
 "err.recur.already_materialized" = "Această apariție este deja înregistrată ca tranzacție."
+
+# M3-D quick-add form validation (BK-coded, localized).
+"err.form.amount_invalid" = "Introdu o sumă validă (cifre, + - * /)."
+"err.form.amount_zero" = "Suma nu poate fi zero."
+"err.form.missing_from" = "Alege contul sursă."
+"err.form.missing_to" = "Alege contul destinație."
+"err.form.missing_category" = "Alege o categorie."

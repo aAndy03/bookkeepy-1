@@ -33,3 +33,10 @@
 "err.recur.invalid_schedule" = "Invalid recurrence schedule — check the interval, dates and frequency."
 "err.recur.expansion_capped" = "Too many occurrences in this range — narrow the time range to see more."
 "err.recur.already_materialized" = "This occurrence is already recorded as a transaction."
+
+# M3-D quick-add form validation (BK-coded, localized).
+"err.form.amount_invalid" = "Enter a valid amount (numbers, + - * /)."
+"err.form.amount_zero" = "The amount must not be zero."
+"err.form.missing_from" = "Choose the source account."
+"err.form.missing_to" = "Choose the destination account."
+"err.form.missing_category" = "Choose a category."

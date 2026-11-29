@@ -22,6 +22,8 @@ pub mod fonts;
 pub mod i18n;
 /// The design-language toolkit (token accessors + per-family preset modules, M3-02).
 pub mod language;
+/// App screens (M3-D): pure presenters + thin views over the widget layer.
+pub mod screens;
 /// User-facing surfaces + the shared `notify` helper (M3-23, RULE-ERR-005).
 pub mod surfaces;
 /// The UI test harness docs + window-less testing pattern (M3-26, doc 09 UI row).

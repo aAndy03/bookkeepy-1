@@ -23,6 +23,7 @@ pub mod error;
 pub mod firstrun;
 pub mod shell;
 pub mod shell_view;
+pub mod shortcuts;
 pub mod single_instance;
 pub mod sysctx;
 pub mod window_state;

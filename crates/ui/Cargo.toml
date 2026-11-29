@@ -23,6 +23,8 @@ bookkeepy-primary-data.workspace = true
 bookkeepy-core.workspace = true
 # Locale-aware widgets (the `date` atom formats per active locale; RULE-ERR-002).
 bookkeepy-i18n.workspace = true
+# Screens talk ONLY to app-services' api (RULE-UI-004) — presenters live in ui.
+bookkeepy-app-services.workspace = true
 # Civil dates for the `date` atom (workspace-pinned, tzdb via primary data).
 jiff.workspace = true
 # Parsing widget `meta.toml` in the traits manager (TraitSet::resolve_meta, RULE-UI-012).

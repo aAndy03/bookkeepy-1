@@ -27,6 +27,7 @@ fn main() {
 /// Run the gpui-kit event loop with one window (window state restored from `ui_state`,
 /// M3-29; persisted debounced on move/resize/close, M3-30).
 fn run_ui(shell: bookkeepy_app::shell::Shell) {
+    let first_run = shell.first_run().unwrap_or(false);
     let db = shell.services.db().clone();
     let window_state = window_state::load(&db).ok().flatten();
     let size = window_state
@@ -52,8 +53,15 @@ fn run_ui(shell: bookkeepy_app::shell::Shell) {
                 window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds { origin, size })),
                 ..gpui_kit::component::TitleBar::window_options()
             };
+            // M3-54: keyboard map from data/shortcuts.toml (SSOT, remappable).
+            #[allow(missing_docs)]
+            mod quit_shim {
+                gpui_kit::actions!(bookkeepy, [Quit]);
+            }
+            bookkeepy_app::shortcuts::bind_global(cx, quit_shim::Quit);
+            let services = std::rc::Rc::new(shell.services);
             if gpui_kit::open_window(options, cx, |_window, cx| {
-                cx.new(|_cx| bookkeepy_app::shell_view::ShellView::new())
+                cx.new(|cx| bookkeepy_app::shell_view::ShellView::new(services, first_run, cx))
             })
             .is_err()
             {

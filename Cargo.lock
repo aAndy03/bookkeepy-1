@@ -728,6 +728,7 @@ dependencies = [
  "bookkeepy-shared",
  "bookkeepy-storage",
  "jiff",
+ "rusqlite",
  "tempfile",
  "thiserror 2.0.21",
  "tracing",
@@ -903,6 +904,7 @@ dependencies = [
 name = "bookkeepy-ui"
 version = "0.1.0"
 dependencies = [
+ "bookkeepy-app-services",
  "bookkeepy-core",
  "bookkeepy-i18n",
  "bookkeepy-primary-data",
